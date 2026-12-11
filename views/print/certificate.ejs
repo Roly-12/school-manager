@@ -1,0 +1,17 @@
+<%- include('../partials/print-top') %>
+<% const docYear = e.year_label; %>
+<div class="doc">
+  <%- include('../partials/letterhead', { docYear }) %>
+  <p style="text-align:right" class="muted">N° <%= num %></p>
+  <h2 class="doc-title">Certificat de scolarité</h2>
+  <p style="line-height:2">Je soussigné(e), <strong><%= school.director_name || '....................................' %></strong>, Directeur/Directrice de l'établissement <strong><%= school.name %></strong>, certifie que
+    l'élève <strong><%= e.last_name.toUpperCase() %> <%= e.first_name %></strong>,
+    <%= e.gender === 'F' ? 'née' : 'né' %> le <strong><%= fmt.dateLong(e.birth_date) || '..........' %></strong> à <strong><%= e.birth_place || '..........' %></strong>,
+    matricule <strong><%= e.matricule %></strong>,
+    est régulièrement <%= e.gender === 'F' ? 'inscrite' : 'inscrit' %> dans notre établissement en classe de <strong><%= e.class_name %></strong>
+    au titre de l'année scolaire <strong><%= e.year_label %></strong><%= e.status !== 'actif' ? " (statut : " + e.status + ")" : '' %>.</p>
+  <p>En foi de quoi, le présent certificat lui est délivré pour servir et valoir ce que de droit.</p>
+  <p style="text-align:right;margin-top:2rem">Fait à <%= school.city || '..........' %>, le <%= fmt.dateLong(fmt.today()) %></p>
+  <div class="sign"><div></div><div>Le Directeur<br><br><br><%= school.director_name || '' %></div></div>
+</div>
+<%- include('../partials/print-bottom') %>

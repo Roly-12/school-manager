@@ -1,0 +1,53 @@
+<%- include(print ? '../../partials/print-top' : '../../partials/top') %>
+<% if (print) { %><div class="doc"><%- include('../../partials/letterhead') %><h2 class="doc-title">Rapport de caisse</h2><% } %>
+<div class="page-head">
+  <div><% if (!print) { %><h1>Rapport de caisse</h1><% } %><div class="muted">Période du <%= fmt.date(from) %> au <%= fmt.date(to) %></div></div>
+  <% if (!print) { %><a class="btn" href="/caisse?du=<%= from %>&au=<%= to %>&imprimer=1">Version imprimable</a><% } %>
+</div>
+<% if (!print) { %>
+<form class="card filters" method="get">
+  <div class="field"><label>Du</label><input type="date" name="du" value="<%= from %>"></div>
+  <div class="field"><label>Au</label><input type="date" name="au" value="<%= to %>"></div>
+  <button class="btn primary">Afficher</button>
+  <a class="btn" href="/caisse">Aujourd'hui</a>
+  <a class="btn" href="/caisse?du=<%= fmt.today().slice(0, 7) %>-01&au=<%= fmt.today() %>">Ce mois</a>
+</form>
+<% } %>
+<div class="kpis">
+  <div class="kpi ok"><div class="l">Recettes</div><div class="v"><%= fmt.money(income) %></div><div class="s"><%= valid.length %> paiement(s)</div></div>
+  <div class="kpi"><div class="l">Dont espèces</div><div class="v"><%= fmt.money(cashIn) %></div><div class="s">à retrouver en caisse</div></div>
+  <div class="kpi bad"><div class="l">Dépenses</div><div class="v"><%= fmt.money(spent) %></div></div>
+  <div class="kpi"><div class="l">Solde de la période</div><div class="v"><%= fmt.money(income - spent) %></div></div>
+</div>
+<div class="grid g3">
+  <% [['Par mode de paiement', byMethod], ['Par caissier', byCashier], ['Par classe', byClass]].forEach(([t, rows]) => { %>
+  <div class="card"><h2><%= t %></h2><table><tbody>
+    <% rows.forEach((r) => { %><tr><td><%= r.label %></td><td class="num"><%= r.count %></td><td class="num"><%= fmt.money(r.total) %></td></tr><% }) %>
+    <% if (!rows.length) { %><tr><td class="empty">—</td></tr><% } %>
+  </tbody></table></div>
+  <% }) %>
+</div>
+<div class="card"><h2>Détail des encaissements</h2><div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Reçu</th><th>Élève</th><th>Mode</th><th>Caissier</th><th class="num">Montant</th></tr></thead>
+  <tbody>
+  <% valid.forEach((p) => { %><tr><td><%= fmt.date(p.paid_at) %></td><td><%= p.receipt_no %></td><td><%= p.last_name %> <%= p.first_name %> (<%= p.class_name %>)</td><td><%= fmt.METHODS[p.method] %></td><td><%= p.cashier || '—' %></td><td class="num"><%= fmt.money(p.amount) %></td></tr><% }) %>
+  <% if (!valid.length) { %><tr><td colspan="6" class="empty">Aucun encaissement.</td></tr><% } %>
+  </tbody>
+  <tfoot><tr><td colspan="5">Total</td><td class="num"><%= fmt.money(income) %></td></tr></tfoot>
+</table></div></div>
+<% if (cancelled.length) { %>
+<div class="card"><h2>Paiements annulés sur la période</h2><table><tbody>
+  <% cancelled.forEach((p) => { %><tr><td><%= p.receipt_no %></td><td><%= p.last_name %> <%= p.first_name %></td><td class="num"><%= fmt.money(p.amount) %></td><td>Motif : <%= p.cancel_reason %></td></tr><% }) %>
+</tbody></table></div>
+<% } %>
+<div class="card"><h2>Dépenses</h2><table>
+  <tbody>
+  <% expenses.forEach((e) => { %><tr><td><%= fmt.date(e.spent_at) %></td><td><%= e.category %></td><td><%= e.beneficiary || '' %> <%= e.description || '' %></td><td class="num"><%= fmt.money(e.amount) %></td></tr><% }) %>
+  <% if (!expenses.length) { %><tr><td class="empty">Aucune dépense.</td></tr><% } %>
+  </tbody>
+</table></div>
+<% if (print) { %>
+  <div class="sign"><div>Le caissier</div><div>Le directeur</div></div>
+  <p class="muted" style="font-size:11px">Édité le <%= fmt.date(fmt.today()) %> par <%= user.name %>.</p>
+</div><%- include('../../partials/print-bottom') %>
+<% } else { %><%- include('../../partials/bottom') %><% } %>

@@ -1,0 +1,27 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1>Paiements et reçus</h1><div class="muted">Du <%= fmt.date(from) %> au <%= fmt.date(to) %> · total valide <strong><%= fmt.money(total) %></strong></div></div>
+  <a class="btn primary" href="/paiements/nouveau">+ Encaisser</a>
+</div>
+<form class="card filters" method="get">
+  <div class="field"><label>Du</label><input type="date" name="du" value="<%= from %>"></div>
+  <div class="field"><label>Au</label><input type="date" name="au" value="<%= to %>"></div>
+  <div class="field"><label>Mode</label><select name="mode"><option value="">Tous</option><% Object.entries(fmt.METHODS).forEach(([k, v]) => { %><option value="<%= k %>" <%= query.mode === k ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
+  <div class="field"><label>Encaissé par</label><select name="caissier"><option value="">Tous</option><% cashiers.forEach((c) => { %><option value="<%= c.id %>" <%= String(query.caissier) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+  <div class="field"><label>N° reçu / référence</label><input name="recu" value="<%= query.recu || '' %>"></div>
+  <button class="btn primary">Filtrer</button>
+</form>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Reçu</th><th>Élève</th><th>Mode</th><th>Encaissé par</th><th class="num">Montant</th><th></th></tr></thead>
+  <tbody>
+  <% list.forEach((p) => { %>
+    <tr class="<%= p.status === 'annule' ? 'cancelled' : '' %>"><td><%= fmt.date(p.paid_at) %></td><td><a href="/paiements/<%= p.id %>/recu"><%= p.receipt_no %></a></td>
+      <td><a href="/eleves/<%= p.student_id %>"><%= p.last_name %> <%= p.first_name %></a> <small class="muted"><%= p.class_name %></small></td>
+      <td><%= fmt.METHODS[p.method] %><%= p.reference ? ' · ' + p.reference : '' %></td><td><%= p.cashier || '—' %></td>
+      <td class="num"><%= fmt.money(p.amount) %></td><td><% if (p.status === 'annule') { %><span class="badge b-annule">Annulé</span><% } %></td></tr>
+  <% }) %>
+  <% if (!list.length) { %><tr><td colspan="7" class="empty">Aucun paiement sur la période.</td></tr><% } %>
+  </tbody>
+  <tfoot><tr><td colspan="5">Total (paiements valides)</td><td class="num"><%= fmt.money(total) %></td><td></td></tr></tfoot>
+</table></div></div>
+<%- include('../../partials/bottom') %>

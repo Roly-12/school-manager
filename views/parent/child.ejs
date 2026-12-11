@@ -1,0 +1,39 @@
+<%- include('top') %>
+<p><a href="/parent">← Mes enfants</a></p>
+<h1><%= k.first_name %> <%= k.last_name %></h1>
+<p class="muted"><%= k.class_name || '' %> · matricule <%= k.matricule %></p>
+<% if (acc) { %>
+<div class="card">
+  <h2>Scolarité <%= year.label %></h2>
+  <dl class="info" style="margin-bottom:1rem"><dt>Total de l'année</dt><dd><%= fmt.money(acc.total) %></dd><dt>Payé</dt><dd><strong><%= fmt.money(acc.paid) %></strong></dd><dt>Reste</dt><dd><strong><%= fmt.money(acc.balance) %></strong></dd><dt>En retard</dt><dd style="color:<%= acc.overdue ? 'var(--bad)' : 'inherit' %>"><%= fmt.money(acc.overdue) %></dd></dl>
+  <div class="months">
+    <% acc.items.forEach((it) => { %>
+      <div class="month <%= it.status %> <%= it.late ? 'late' : '' %>"><b><%= it.label %></b><%= fmt.money(it.amount) %><br>
+        <%= it.status === 'paye' ? '✔ Payé' : it.status === 'partiel' ? 'Reste ' + fmt.money(it.rest) : it.late ? 'Impayé' : 'À venir (' + fmt.date(it.due) + ')' %></div>
+    <% }) %>
+  </div>
+</div>
+<% } %>
+<div class="card"><h2>Paiements enregistrés</h2><div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Reçu</th><th class="num">Montant</th><th>Mode</th><th></th></tr></thead>
+  <tbody><% payments.forEach((p) => { %><tr class="<%= p.status === 'annule' ? 'cancelled' : '' %>"><td><%= fmt.date(p.paid_at) %></td><td><%= p.receipt_no %></td><td class="num"><%= fmt.money(p.amount) %></td><td><%= fmt.METHODS[p.method] %></td>
+    <td><% if (p.status === 'annule') { %><span class="badge b-annule">Annulé</span><% } else { %><a href="/v/<%= p.verify_code %>">Vérifier</a><% } %></td></tr><% }) %>
+  <% if (!payments.length) { %><tr><td colspan="5" class="empty">Aucun paiement enregistré.</td></tr><% } %></tbody>
+</table></div></div>
+<div class="card"><h2>Résultats scolaires</h2>
+  <% terms.forEach((tr) => { %>
+    <h3>Trimestre <%= tr.t %> : moyenne <%= tr.row.average %>/20 · rang <%= rankLabel(tr.row.rank, k.gender) %> sur <%= tr.count %> <small class="muted">(moyenne de classe <%= tr.classAverage %>)</small></h3>
+    <table style="margin-bottom:1rem"><tbody><% tr.subjects.forEach((s) => { %><tr><td><%= s.name %> <small class="muted">coef. <%= s.coefficient %></small></td><td class="num"><%= tr.row.subjects[s.id] ?? '—' %></td></tr><% }) %></tbody></table>
+  <% }) %>
+  <% if (!terms.length) { %><p class="muted">Pas encore de notes publiées.</p><% } %>
+</div>
+<div class="card"><h2>Absences et retards</h2><table><tbody>
+  <% absences.forEach((a) => { %><tr><td><%= fmt.date(a.day) %></td><td><span class="badge b-<%= a.status %>"><%= a.status %></span></td><td><%= a.justified ? 'Justifié' : 'Non justifié' %></td></tr><% }) %>
+  <% if (!absences.length) { %><tr><td class="empty">Aucune absence.</td></tr><% } %>
+</tbody></table></div>
+<% if (slots.length) { %>
+<div class="card"><h2>Emploi du temps</h2><div class="tt">
+  <% for (let d = 1; d <= 6; d++) { const ds = slots.filter((s) => s.day === d); if (!ds.length) continue; %><div class="day"><h3><%= fmt.DAYS[d] %></h3><% ds.forEach((s) => { %><div class="slot"><strong><%= s.start_time %>–<%= s.end_time %></strong><br><%= s.subject %></div><% }) %></div><% } %>
+</div></div>
+<% } %>
+<%- include('../partials/public-bottom') %>

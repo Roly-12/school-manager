@@ -1,0 +1,76 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1>Classe <%= c.name %></h1><div class="muted"><%= c.level || '' %> · <%= accs.length %> élève(s)<%= c.capacity ? ' / ' + c.capacity + ' places' : '' %> · Titulaire : <%= head ? head.first_name + ' ' + head.last_name : '—' %></div></div>
+  <div class="actions">
+    <a class="btn" href="/documents/liste/<%= c.id %>">Liste imprimable</a>
+    <a class="btn" href="/presences?classe=<%= c.id %>">Appel</a>
+    <a class="btn" href="/notes/classe/<%= c.id %>">Notes</a>
+    <a class="btn" href="/bulletins/classe/<%= c.id %>">Résultats / bulletins</a>
+    <a class="btn" href="/emploi-du-temps?classe=<%= c.id %>">Emploi du temps</a>
+    <% if (can()) { %><a class="btn" href="/classes/<%= c.id %>/modifier">Modifier</a><% } %>
+  </div>
+</div>
+<% if (can('comptable', 'secretaire')) { %>
+<div class="kpis">
+  <div class="kpi"><div class="l">Frais annuels par élève</div><div class="v"><%= fmt.money(c.enrollment_fee + c.other_fee + c.monthly_fee * year.months_count) %></div><div class="s">Inscription <%= fmt.money(c.enrollment_fee) %> · <%= year.months_count %> × <%= fmt.money(c.monthly_fee) %></div></div>
+  <div class="kpi ok"><div class="l">Encaissé</div><div class="v"><%= fmt.money(accs.reduce((a, x) => a + x.acc.paid, 0)) %></div></div>
+  <div class="kpi bad"><div class="l">Retards</div><div class="v"><%= fmt.money(accs.reduce((a, x) => a + x.acc.overdue, 0)) %></div><div class="s"><%= accs.filter((a) => a.acc.overdue > 0).length %> élève(s)</div></div>
+</div>
+<% } %>
+<div class="card">
+  <h2>Élèves <% if (can('secretaire', 'comptable')) { %><a class="btn sm primary" href="/eleves/nouveau?classe=<%= c.id %>">+ Inscrire</a><% } %></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Matricule</th><th>Nom et prénom</th><th>Sexe</th><% if (can('comptable', 'secretaire')) { %><th class="num">Reste</th><th>Situation</th><% } %></tr></thead>
+    <tbody>
+    <% accs.forEach((a, i) => { %>
+      <tr><td><%= i + 1 %></td><td><%= a.matricule %></td>
+        <td><% if (can('secretaire', 'comptable')) { %><a href="/eleves/<%= a.student_id %>"><%= a.last_name %> <%= a.first_name %></a><% } else { %><%= a.last_name %> <%= a.first_name %><% } %></td><td><%= a.gender || '' %></td>
+        <% if (can('comptable', 'secretaire')) { %><td class="num"><%= fmt.money(a.acc.balance) %></td>
+        <td><% if (a.acc.overdue) { %><span class="badge b-bad">Retard <%= fmt.money(a.acc.overdue) %></span><% } else { %><span class="badge b-ok">À jour</span><% } %></td><% } %></tr>
+    <% }) %>
+    <% if (!accs.length) { %><tr><td colspan="6" class="empty">Aucun élève.</td></tr><% } %>
+    </tbody>
+  </table></div>
+</div>
+<div class="card" id="matieres">
+  <h2>Matières et coefficients</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Matière</th><th class="num">Coefficient</th><th>Enseignant</th><% if (can()) { %><th></th><% } %></tr></thead>
+    <tbody>
+    <% subjects.forEach((s) => { %>
+      <tr>
+      <% if (can()) { %>
+        <td colspan="4"><form method="post" action="/matieres/<%= s.id %>" class="actions"><%- include('../../partials/csrf') %>
+          <input name="name" value="<%= s.name %>" style="max-width:220px">
+          <input name="coefficient" value="<%= s.coefficient %>" style="max-width:80px" inputmode="decimal">
+          <select name="teacher_id" style="max-width:220px"><option value="">— Enseignant —</option><% teachers.forEach((t) => { %><option value="<%= t.id %>" <%= s.teacher_id === t.id ? 'selected' : '' %>><%= t.last_name %> <%= t.first_name %></option><% }) %></select>
+          <button class="btn sm">Enregistrer</button>
+          <button class="btn sm danger" name="action" value="supprimer" data-confirm="Supprimer cette matière ?">Supprimer</button>
+        </form></td>
+      <% } else { %>
+        <td><%= s.name %></td><td class="num"><%= s.coefficient %></td><td><%= s.t_last ? s.t_first + ' ' + s.t_last : '—' %></td>
+      <% } %>
+      </tr>
+    <% }) %>
+    <% if (!subjects.length) { %><tr><td colspan="4" class="empty">Aucune matière.</td></tr><% } %>
+    </tbody>
+  </table></div>
+  <% if (can()) { %>
+  <form method="post" action="/classes/<%= c.id %>/matieres" class="filters" style="margin-top:1rem"><%- include('../../partials/csrf') %>
+    <div class="field"><label>Nouvelle matière</label><input name="name" placeholder="Ex. : Français"></div>
+    <div class="field" style="max-width:110px"><label>Coefficient</label><input name="coefficient" value="1" inputmode="decimal"></div>
+    <div class="field"><label>Enseignant</label><select name="teacher_id"><option value="">—</option><% teachers.forEach((t) => { %><option value="<%= t.id %>"><%= t.last_name %> <%= t.first_name %></option><% }) %></select></div>
+    <button class="btn primary">Ajouter</button>
+  </form>
+  <% if (otherClasses.length) { %>
+  <form method="post" action="/classes/<%= c.id %>/matieres" class="filters"><%- include('../../partials/csrf') %>
+    <div class="field"><label>Ou copier les matières de</label><select name="copy_from"><% otherClasses.forEach((o) => { %><option value="<%= o.id %>"><%= o.name %></option><% }) %></select></div>
+    <button class="btn">Copier</button>
+  </form>
+  <% } %>
+  <% if (!accs.length) { %>
+    <form method="post" action="/classes/<%= c.id %>/supprimer"><%- include('../../partials/csrf') %><button class="btn danger sm" data-confirm="Supprimer définitivement cette classe ?">Supprimer la classe</button></form>
+  <% } %>
+  <% } %>
+</div>
+<%- include('../../partials/bottom') %>

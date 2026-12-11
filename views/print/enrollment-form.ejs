@@ -1,0 +1,26 @@
+<%- include('../partials/print-top') %>
+<% const docYear = e.year_label; %>
+<div class="doc">
+  <%- include('../partials/letterhead', { docYear }) %>
+  <h2 class="doc-title">Fiche d'<%= e.kind === 'reinscription' ? 'réinscription' : 'inscription' %></h2>
+  <h3>Élève</h3>
+  <table><tbody>
+    <tr><th>Nom et prénom(s)</th><td><%= e.last_name.toUpperCase() %> <%= e.first_name %></td><th>Matricule</th><td><%= e.matricule %></td></tr>
+    <tr><th>Sexe</th><td><%= e.gender === 'F' ? 'Féminin' : e.gender === 'M' ? 'Masculin' : '' %></td><th>Date et lieu de naissance</th><td><%= fmt.date(e.birth_date) %> <%= e.birth_place ? 'à ' + e.birth_place : '' %></td></tr>
+    <tr><th>Adresse</th><td><%= e.address || '' %></td><th>École précédente</th><td><%= e.previous_school || '' %></td></tr>
+    <tr><th>Classe</th><td><%= e.class_name %></td><th>Date d'inscription</th><td><%= fmt.date(e.enrolled_at) %></td></tr>
+    <tr><th>Informations médicales</th><td colspan="3"><%= e.medical_notes || '' %></td></tr>
+  </tbody></table>
+  <h3 style="margin-top:1rem">Parents / tuteurs</h3>
+  <table><thead><tr><th>Nom</th><th>Lien</th><th>Téléphone</th><th>Profession</th></tr></thead><tbody>
+    <% guardians.forEach((g) => { %><tr><td><%= g.name %></td><td><%= g.relation || '' %></td><td><%= fmt.phoneDisplay(g.phone) %><%= g.phone2 ? ' / ' + fmt.phoneDisplay(g.phone2) : '' %></td><td><%= g.profession || '' %></td></tr><% }) %>
+  </tbody></table>
+  <h3 style="margin-top:1rem">Frais de scolarité <%= e.year_label %></h3>
+  <table><tbody>
+    <% acc.items.filter((i) => !i.month).forEach((i) => { %><tr><td><%= i.label %></td><td class="num"><%= fmt.money(i.amount) %></td></tr><% }) %>
+    <% const months = acc.items.filter((i) => i.month); if (months.length) { %><tr><td><%= months.length %> mensualités de <%= fmt.money(months[0].amount) %> (échéance le <%= year.due_day %> de chaque mois)</td><td class="num"><%= fmt.money(months.reduce((a, i) => a + i.amount, 0)) %></td></tr><% } %>
+  </tbody><tfoot><tr><td>Total de l'année</td><td class="num"><%= fmt.money(acc.total) %></td></tr></tfoot></table>
+  <p style="margin-top:1rem;font-size:12px">Le parent s'engage à payer les frais aux échéances, contre reçu uniquement. Chaque paiement est confirmé par SMS. Espace parents : <%= baseUrl %>/parent</p>
+  <div class="sign"><div>Signature du parent</div><div>Cachet de l'école</div></div>
+</div>
+<%- include('../partials/print-bottom') %>

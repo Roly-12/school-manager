@@ -1,0 +1,104 @@
+<%- include('../partials/top') %>
+<div class="page-head">
+  <div><h1>Tableau de bord</h1><div class="muted"><%= school.name %> · Année <%= year.label %></div></div>
+  <div class="actions">
+    <% if (can('secretaire', 'comptable')) { %>
+      <a class="btn primary" href="/paiements/nouveau">+ Encaisser un paiement</a>
+      <a class="btn" href="/eleves/nouveau">+ Inscrire un élève</a>
+    <% } %>
+    <% if (can('enseignant', 'secretaire')) { %><a class="btn" href="/presences">Faire l'appel</a><% } %>
+  </div>
+</div>
+<% if (welcome) { %>
+  <div class="card" style="border-color:#b5dfc6">
+    <h2>Bienvenue sur Kelasi ! Vos premiers pas :</h2>
+    <ol>
+      <li><a href="/parametres">Complétez les informations de l'école</a> (adresse, préfixe des reçus).</li>
+      <li><a href="/classes/nouvelle">Créez vos classes</a> avec leurs frais d'inscription et mensualités.</li>
+      <li><a href="/eleves/nouveau">Inscrivez vos élèves</a> avec le téléphone d'un parent.</li>
+      <li><a href="/paiements/nouveau">Encaissez les paiements</a> : le parent reçoit la confirmation.</li>
+    </ol>
+  </div>
+<% } %>
+
+<% if (user.role === 'enseignant') { %>
+  <div class="card"><h2>Mes classes</h2>
+    <% if (!myClasses.length) { %><p class="muted">Aucune classe ne vous est encore attribuée. Demandez à la direction de vous affecter vos matières.</p><% } %>
+    <div class="actions"><% myClasses.forEach((c) => { %>
+      <a class="btn" href="/classes/<%= c.id %>"><%= c.name %></a>
+      <a class="btn sm" href="/presences?classe=<%= c.id %>">Appel</a>
+      <a class="btn sm" href="/notes/classe/<%= c.id %>">Notes</a>
+    <% }) %></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Élèves inscrits</div><div class="v"><%= stats.students %></div></div>
+    <div class="kpi"><div class="l">Absents aujourd'hui</div><div class="v"><%= stats.absentToday %></div></div>
+  </div>
+<% } else { %>
+<div class="kpis">
+  <div class="kpi"><div class="l">Élèves inscrits</div><div class="v"><%= stats.students %></div><div class="s"><%= stats.girls %> filles · <%= stats.boys %> garçons</div></div>
+  <% if (can('comptable', 'secretaire')) { %>
+  <div class="kpi ok"><div class="l">Encaissé aujourd'hui</div><div class="v"><%= fmt.money(stats.today.s) %></div><div class="s"><%= stats.today.n %> paiement(s)</div></div>
+  <div class="kpi"><div class="l">Encaissé ce mois</div><div class="v"><%= fmt.money(stats.month.s) %></div><div class="s"><%= stats.month.n %> paiement(s)</div></div>
+  <div class="kpi bad"><div class="l">Impayés échus</div><div class="v"><%= fmt.money(stats.overdue) %></div><div class="s"><a href="/impayes"><%= stats.lateStudents %> élève(s) en retard →</a></div></div>
+  <% } %>
+  <div class="kpi"><div class="l">Absences du jour</div><div class="v"><%= stats.absentToday %></div><div class="s"><%= stats.lateToday %> retard(s)</div></div>
+</div>
+
+<% if (can('comptable', 'secretaire')) { %>
+<div class="grid g2">
+  <div class="card">
+    <h2>Recettes des 6 derniers mois</h2>
+    <% const max = Math.max(1, ...months.map((m) => m.total)); %>
+    <div class="bars">
+      <% months.forEach((m) => { %>
+        <div class="bar"><b><%= m.total >= 1000 ? Math.round(m.total / 1000) + 'k' : m.total %></b><i style="height:<%= Math.round((m.total / max) * 100) %>%"></i><%= m.label %></div>
+      <% }) %>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Situation de l'année <%= year.label %></h2>
+    <dl class="info">
+      <dt>Total attendu sur l'année</dt><dd class="num"><%= fmt.money(stats.expectedYear) %></dd>
+      <dt>Attendu à ce jour</dt><dd class="num"><%= fmt.money(stats.dueToDate) %></dd>
+      <dt>Encaissé</dt><dd class="num"><strong><%= fmt.money(stats.paidYear) %></strong></dd>
+      <dt>Retards de paiement</dt><dd class="num" style="color:var(--bad)"><%= fmt.money(stats.overdue) %></dd>
+      <dt>Reste à encaisser (année)</dt><dd class="num"><%= fmt.money(stats.expectedYear - stats.paidYear) %></dd>
+      <% if (can('comptable')) { %><dt>Dépenses du mois</dt><dd class="num"><%= fmt.money(stats.expensesMonth) %></dd><% } %>
+    </dl>
+    <% const rate = stats.dueToDate ? Math.round((stats.dueToDate - stats.overdue) / stats.dueToDate * 100) : 100; %>
+    <p style="margin-top:1rem">Taux de recouvrement à ce jour : <strong><%= rate %>&nbsp;%</strong></p>
+    <div class="meter <%= rate < 60 ? 'low' : rate < 85 ? 'mid' : '' %>"><i style="width:<%= rate %>%"></i></div>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Par classe <a class="btn sm" href="/classes">Toutes les classes</a></h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Classe</th><th class="num">Effectif</th><th class="num">Retards</th><th>Recouvrement</th></tr></thead>
+      <tbody>
+      <% classes.forEach((c) => { %>
+        <tr><td><a href="/classes/<%= c.id %>"><%= c.name %></a></td><td class="num"><%= c.count %></td><td class="num"><%= fmt.money(c.overdue) %></td>
+          <td><div class="meter <%= c.rate < 60 ? 'low' : c.rate < 85 ? 'mid' : '' %>"><i style="width:<%= c.rate %>%"></i></div><small><%= c.rate %> %</small></td></tr>
+      <% }) %>
+      <% if (!classes.length) { %><tr><td colspan="4" class="empty">Aucune classe. <a href="/classes/nouvelle">Créer une classe</a></td></tr><% } %>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>Derniers paiements <a class="btn sm" href="/paiements">Tout voir</a></h2>
+    <div class="table-wrap"><table>
+      <tbody>
+      <% recent.forEach((p) => { %>
+        <tr class="<%= p.status === 'annule' ? 'cancelled' : '' %>"><td><a href="/paiements/<%= p.id %>/recu"><%= p.receipt_no %></a><br><small><%= fmt.date(p.paid_at) %></small></td>
+          <td><%= p.last_name %> <%= p.first_name %><br><small><%= p.class_name %></small></td><td class="num"><%= fmt.money(p.amount) %></td></tr>
+      <% }) %>
+      <% if (!recent.length) { %><tr><td class="empty">Aucun paiement pour l'instant.</td></tr><% } %>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+<% } %>
+<% } %>
+<%- include('../partials/bottom') %>

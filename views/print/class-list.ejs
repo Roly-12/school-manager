@@ -1,0 +1,26 @@
+<%- include('../partials/print-top') %>
+<div class="doc">
+  <%- include('../partials/letterhead') %>
+  <h2 class="doc-title"><%= kind === 'appel' ? "Feuille d'appel" : 'Liste de la classe' %> <%= c.name %></h2>
+  <p>Effectif : <strong><%= accs.length %></strong> (<%= accs.filter((a) => a.gender === 'F').length %> filles, <%= accs.filter((a) => a.gender === 'M').length %> garçons) · Titulaire : <%= c.t_last ? c.t_first + ' ' + c.t_last : '—' %></p>
+  <table>
+    <thead><tr><th>N°</th><th>Matricule</th><th>Nom et prénom(s)</th><th>Sexe</th>
+      <% if (kind === 'simple') { %><th>Né(e) le</th><% } %>
+      <% if (kind === 'contacts') { %><th>Parent</th><th>Téléphone</th><% } %>
+      <% if (kind === 'paiements') { %><th class="num">Payé</th><th class="num">Reste</th><th class="num">Retard</th><% } %>
+      <% if (kind === 'appel') { for (let i = 0; i < 6; i++) { %><th style="width:50px"></th><% } } %>
+    </tr></thead>
+    <tbody>
+    <% accs.forEach((a, i) => { const g = contacts.get(a.student_id); %>
+      <tr><td><%= i + 1 %></td><td><%= a.matricule %></td><td><%= a.last_name %> <%= a.first_name %></td><td><%= a.gender || '' %></td>
+        <% if (kind === 'simple') { %><td><%= fmt.date(birth.get(a.student_id)) %></td><% } %>
+        <% if (kind === 'contacts') { %><td><%= g ? g.name : '' %></td><td><%= g ? fmt.phoneDisplay(g.phone) : '' %></td><% } %>
+        <% if (kind === 'paiements') { %><td class="num"><%= fmt.money(a.acc.paid, false) %></td><td class="num"><%= fmt.money(a.acc.balance, false) %></td><td class="num"><%= a.acc.overdue ? fmt.money(a.acc.overdue, false) : '—' %></td><% } %>
+        <% if (kind === 'appel') { for (let k = 0; k < 6; k++) { %><td></td><% } } %></tr>
+    <% }) %>
+    </tbody>
+    <% if (kind === 'paiements') { %><tfoot><tr><td colspan="4">Total (FCFA)</td><td class="num"><%= fmt.money(accs.reduce((s, a) => s + a.acc.paid, 0), false) %></td><td class="num"><%= fmt.money(accs.reduce((s, a) => s + a.acc.balance, 0), false) %></td><td class="num"><%= fmt.money(accs.reduce((s, a) => s + a.acc.overdue, 0), false) %></td></tr></tfoot><% } %>
+  </table>
+  <p class="muted" style="font-size:11px;margin-top:1rem">Édité le <%= fmt.date(fmt.today()) %>.</p>
+</div>
+<%- include('../partials/print-bottom') %>

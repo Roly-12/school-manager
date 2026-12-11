@@ -1,0 +1,32 @@
+<%- include('../partials/top') %>
+<div class="page-head"><h1>Documents administratifs</h1></div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Documents d'un élève</h2>
+    <form method="get" class="filters"><div class="field" style="max-width:none"><label>Rechercher</label><input name="recherche" value="<%= needle %>" placeholder="Nom ou matricule"></div><button class="btn primary">Chercher</button></form>
+    <table><tbody>
+    <% results.forEach((s) => { %>
+      <tr><td><strong><%= s.last_name %></strong> <%= s.first_name %><br><small><%= s.class_name %> · <%= s.matricule %></small></td>
+        <td class="nowrap"><a class="btn sm" href="/documents/certificat/<%= s.enrollment_id %>">Certificat de scolarité</a>
+          <a class="btn sm" href="/documents/attestation-paiement/<%= s.enrollment_id %>">Attestation de paiement</a>
+          <a class="btn sm" href="/documents/fiche/<%= s.enrollment_id %>">Fiche d'inscription</a></td></tr>
+    <% }) %>
+    <% if (needle && !results.length) { %><tr><td class="empty">Aucun élève inscrit cette année ne correspond.</td></tr><% } %>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <h2>Listes de classes</h2>
+    <table><tbody>
+    <% classes.forEach((c) => { %>
+      <tr><td><strong><%= c.name %></strong></td><td class="nowrap">
+        <a class="btn sm" href="/documents/liste/<%= c.id %>">Simple</a>
+        <a class="btn sm" href="/documents/liste/<%= c.id %>?type=appel">Feuille d'appel</a>
+        <a class="btn sm" href="/documents/liste/<%= c.id %>?type=contacts">Avec contacts</a>
+        <a class="btn sm" href="/documents/liste/<%= c.id %>?type=paiements">Avec paiements</a></td></tr>
+    <% }) %>
+    </tbody></table>
+    <h2 style="margin-top:1rem">Autres</h2>
+    <p><a href="/caisse?imprimer=1">Rapport de caisse du jour</a> · <a href="/rapports?imprimer=1">Rapport de direction</a> · <a href="/notes">Bulletins</a></p>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

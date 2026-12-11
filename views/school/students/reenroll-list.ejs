@@ -1,0 +1,19 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1>Élèves à réinscrire</h1><div class="muted">Élèves des années précédentes pas encore inscrits en <%= year.label %></div></div>
+  <a class="btn" href="/eleves">← Liste des élèves</a>
+</div>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>Matricule</th><th>Élève</th><th>Dernière classe</th><th>Décision</th><th>Réinscrire en</th></tr></thead>
+  <tbody>
+  <% list.forEach((s) => { %>
+    <tr><td><%= s.matricule %></td><td><a href="/eleves/<%= s.id %>"><%= fmt.fullName(s) %></a></td><td><%= s.last_class %> (<%= s.last_year %>)</td>
+      <td><%= s.decision || '—' %></td>
+      <td><form method="post" action="/eleves/<%= s.id %>/reinscription" class="actions"><%- include('../../partials/csrf') %>
+        <select name="class_id" style="width:auto"><% classes.forEach((c) => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %></select>
+        <button class="btn sm primary">Réinscrire</button></form></td></tr>
+  <% }) %>
+  <% if (!list.length) { %><tr><td colspan="5" class="empty">Aucun élève en attente de réinscription.</td></tr><% } %>
+  </tbody>
+</table></div></div>
+<%- include('../../partials/bottom') %>

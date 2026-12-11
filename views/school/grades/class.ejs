@@ -1,0 +1,28 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1>Notes — <%= c.name %></h1><div class="muted"><%= count %> élève(s)</div></div>
+  <a class="btn" href="/bulletins/classe/<%= c.id %>?trimestre=<%= t %>">Résultats et bulletins T<%= t %></a>
+</div>
+<div class="tabs"><% [1, 2, 3].forEach((x) => { %><a class="<%= x === t ? 'on' : '' %>" href="?trimestre=<%= x %>">Trimestre <%= x %></a><% }) %></div>
+<% subjects.forEach((s) => { const ev = evals.filter((e) => e.subject_id === s.id); %>
+<div class="card">
+  <h2><span><%= s.name %> <small class="muted">coef. <%= s.coefficient %> · <%= s.t_last ? s.t_first + ' ' + s.t_last : 'sans enseignant' %></small></span></h2>
+  <div class="table-wrap"><table><tbody>
+    <% ev.forEach((e) => { %>
+      <tr><td><a href="/notes/evaluation/<%= e.id %>"><strong><%= e.title %></strong></a></td><td><%= KIND_LABELS[e.kind] %> · poids <%= e.weight %> · sur <%= e.max_score %></td><td><%= fmt.date(e.held_on) %></td>
+        <td><span class="badge <%= e.filled >= count ? 'b-ok' : 'b-warn' %>"><%= e.filled %>/<%= count %> notes</span></td><td><a class="btn sm" href="/notes/evaluation/<%= e.id %>">Saisir</a></td></tr>
+    <% }) %>
+    <% if (!ev.length) { %><tr><td class="muted">Aucune évaluation ce trimestre.</td></tr><% } %>
+  </tbody></table></div>
+  <form method="post" action="/notes/classe/<%= c.id %>/evaluations" class="filters" style="margin-top:.75rem"><%- include('../../partials/csrf') %>
+    <input type="hidden" name="subject_id" value="<%= s.id %>"><input type="hidden" name="term" value="<%= t %>">
+    <div class="field"><label>Type</label><select name="kind"><option value="devoir">Devoir</option><option value="interrogation">Interrogation</option><option value="composition">Composition</option></select></div>
+    <div class="field"><label>Intitulé</label><input name="title" placeholder="Ex. : Devoir 2"></div>
+    <div class="field" style="max-width:110px"><label>Noté sur</label><input name="max_score" value="20" inputmode="decimal"></div>
+    <div class="field"><label>Date</label><input type="date" name="held_on" value="<%= fmt.today() %>"></div>
+    <button class="btn">+ Nouvelle évaluation</button>
+  </form>
+</div>
+<% }) %>
+<% if (!subjects.length) { %><div class="card empty">Aucune matière <%= user.role === 'enseignant' ? 'qui vous est attribuée ' : '' %>dans cette classe.</div><% } %>
+<%- include('../../partials/bottom') %>

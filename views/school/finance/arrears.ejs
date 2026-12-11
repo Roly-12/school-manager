@@ -1,0 +1,32 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1>Impayés et rappels</h1><div class="muted"><%= list.length %> élève(s) en retard · <strong style="color:var(--bad)"><%= fmt.money(total) %></strong> échus non payés</div></div>
+  <form method="post" action="/impayes/rappels" class="inline"><%- include('../../partials/csrf') %><input type="hidden" name="all" value="1">
+    <button class="btn primary" data-confirm="Envoyer un rappel personnalisé aux parents de tous les élèves en retard ?">Rappeler tous les parents</button></form>
+</div>
+<form class="card filters" method="get">
+  <div class="field"><label>Classe</label><select name="classe"><option value="">Toutes</option><% classes.forEach((c) => { %><option value="<%= c.id %>" <%= String(query.classe) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+  <div class="field"><label>Retard minimum</label><select name="min"><option value="">1 échéance ou plus</option><option value="2" <%= query.min === '2' ? 'selected' : '' %>>2 échéances ou plus</option><option value="3" <%= query.min === '3' ? 'selected' : '' %>>3 échéances ou plus</option></select></div>
+  <button class="btn primary">Filtrer</button>
+</form>
+<form method="post" action="/impayes/rappels" class="card">
+  <%- include('../../partials/csrf') %>
+  <p class="muted">Chaque parent reçoit un message personnalisé avec le nom de l'enfant, les mois impayés et le reste à payer. Modèle modifiable dans <a href="/parametres?onglet=messages">Paramètres</a>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th><input type="checkbox" data-check-all=".pick" checked></th><th>Élève</th><th>Classe</th><th>Parent</th><th>Mois en retard</th><th class="num">Retard</th><th class="num">Reste année</th><th>Dernier rappel</th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach((a) => { const g = phones.get(a.student_id); %>
+      <tr><td><input type="checkbox" class="pick" name="ids" value="<%= a.enrollment_id %>" checked></td>
+        <td><a href="/eleves/<%= a.student_id %>"><%= a.last_name %> <%= a.first_name %></a></td><td><%= a.class_name %></td>
+        <td><%= g ? g.name : '—' %><br><small><%= g ? fmt.phoneDisplay(g.phone) : '' %></small></td>
+        <td><small><%= a.acc.overdueLabels.join(', ') %></small></td>
+        <td class="num" style="color:var(--bad)"><strong><%= fmt.money(a.acc.overdue) %></strong></td><td class="num"><%= fmt.money(a.acc.balance) %></td>
+        <td><small><%= lastReminder.get(a.student_id) ? fmt.date(lastReminder.get(a.student_id)) : 'jamais' %></small></td>
+        <td class="nowrap"><a class="btn sm" href="/paiements/nouveau?inscription=<%= a.enrollment_id %>">Encaisser</a></td></tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="9" class="empty">Aucun impayé. Bravo !</td></tr><% } %>
+    </tbody>
+  </table></div>
+  <% if (list.length) { %><div style="margin-top:1rem"><button class="btn primary">Envoyer le rappel aux parents sélectionnés</button></div><% } %>
+</form>
+<%- include('../../partials/bottom') %>

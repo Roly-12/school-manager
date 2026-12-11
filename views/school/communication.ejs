@@ -1,0 +1,54 @@
+<%- include('../partials/top') %>
+<div class="page-head"><div><h1>Communication avec les parents</h1><div class="muted"><%= counts.month || 0 %> message(s) ce mois · <%= counts.pending || 0 %> à envoyer · <%= counts.failed || 0 %> échec(s)</div></div></div>
+<% if (!sub.plan.autoSms) { %><div class="flash info">Votre formule <%= sub.plan.name %> n'inclut pas l'envoi automatique de SMS : les messages sont préparés et vous les envoyez en un clic via WhatsApp. <a href="/abonnement">Passer à la formule Standard</a></div><% } %>
+<div class="grid g2">
+  <form method="post" class="card"><%- include('../partials/csrf') %>
+    <h2>Nouveau message</h2>
+    <div class="row">
+      <div class="field"><label>Destinataires</label><select name="target">
+        <option value="tous">Tous les parents</option>
+        <option value="impayes">Parents ayant des impayés</option>
+        <% classes.forEach((c) => { %><option value="classe:<%= c.id %>">Parents de la classe <%= c.name %></option><% }) %>
+      </select></div>
+      <div class="field"><label>Type</label><select name="kind"><option value="reunion">Réunion des parents</option><option value="info">Information</option></select></div>
+    </div>
+    <div class="field"><label>Message</label><textarea name="message" maxlength="600" data-count="#count" placeholder="Ex. : Réunion des parents le samedi 14 décembre à 9h dans la cour de l'école. Présence obligatoire."></textarea><small id="count"></small></div>
+    <p class="muted">Le nom de l'école est ajouté automatiquement au début. Un seul message par parent, même s'il a plusieurs enfants.</p>
+    <button class="btn primary" data-confirm="Envoyer ce message aux parents sélectionnés ?">Envoyer</button>
+  </form>
+  <div class="card"><h2>Rappels automatiques</h2>
+    <ul>
+      <li><strong>Paiement</strong> : à chaque encaissement, le parent reçoit le montant, le n° de reçu et le reste à payer.</li>
+      <li><strong>Impayés</strong> : depuis <a href="/impayes">Impayés et rappels</a>, rappel personnalisé (mois en retard, montant).</li>
+      <li><strong>Absences</strong> : lors de l'appel, les parents des absents et retardataires sont prévenus.</li>
+      <li><strong>Accès parents</strong> : code personnel pour suivre la scolarité en ligne.</li>
+    </ul>
+    <a class="btn" href="/parametres?onglet=messages">Personnaliser les modèles</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Historique</h2>
+  <form class="filters" method="get">
+    <div class="field"><label>Statut</label><select name="statut" onchange="this.form.submit()"><option value="">Tous</option>
+      <% [['a_envoyer', 'À envoyer (WhatsApp)'], ['envoye', 'Envoyé'], ['journalise', 'Journalisé (test)'], ['echec', 'Échec']].forEach(([k, v]) => { %><option value="<%= k %>" <%= query.statut === k ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
+    <div class="field"><label>Type</label><select name="type" onchange="this.form.submit()"><option value="">Tous</option>
+      <% ['paiement', 'rappel', 'absence', 'reunion', 'info', 'acces'].forEach((k) => { %><option <%= query.type === k ? 'selected' : '' %>><%= k %></option><% }) %></select></div>
+  </form>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Parent</th><th>Type</th><th>Message</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach((m) => { %>
+      <tr><td class="nowrap"><%= fmt.date(m.created_at) %></td><td><%= m.guardian_name || '' %><br><small><%= fmt.phoneDisplay(m.phone) %></small><% if (m.first_name) { %><br><small>(<%= m.first_name %> <%= m.last_name %>)</small><% } %></td>
+        <td><span class="badge"><%= m.kind %></span></td><td style="max-width:480px"><small><%= m.kind === 'acces' ? m.body.replace(/\b\d{6}\b/, '••••••') : m.body %></small><%= m.error ? ' — ' + m.error : '' %></td>
+        <td><span class="badge b-<%= m.status %>"><%= m.status.replace('_', ' ') %></span></td>
+        <td class="nowrap"><% if (m.status === 'a_envoyer' || m.status === 'echec') { %>
+          <a class="btn sm wa" href="<%= waLink(m.phone, m.body) %>" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn sm" href="sms:<%= m.phone %>?body=<%= encodeURIComponent(m.body) %>">SMS</a>
+          <form method="post" action="/communication/<%= m.id %>/envoye" class="inline"><%- include('../partials/csrf') %><button class="btn sm">Marquer envoyé</button></form>
+        <% } %></td></tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="6" class="empty">Aucun message.</td></tr><% } %>
+    </tbody>
+  </table></div>
+</div>
+<%- include('../partials/bottom') %>

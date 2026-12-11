@@ -1,0 +1,46 @@
+<%- include(print ? '../partials/print-top' : '../partials/top') %>
+<% if (print) { %><div class="doc" style="max-width:1000px"><%- include('../partials/letterhead') %><h2 class="doc-title">Rapport de direction — <%= fmt.date(fmt.today()) %></h2><% } %>
+<% if (!print) { %>
+<div class="page-head"><div><h1>Rapports de direction</h1><div class="muted">Année <%= year.label %> · situation au <%= fmt.date(fmt.today()) %></div></div>
+  <div class="actions"><a class="btn" href="/rapports?imprimer=1&trimestre=<%= t %>">Version imprimable</a><a class="btn" href="/journal">Journal d'activité</a></div></div>
+<% } %>
+<% const sum = (f) => byClass.reduce((a, c) => a + f(c), 0); const totalDue = sum((c) => c.dueToDate); const rate = totalDue ? Math.round((totalDue - sum((c) => c.overdue)) / totalDue * 100) : 100; %>
+<div class="kpis">
+  <div class="kpi"><div class="l">Effectif total</div><div class="v"><%= sum((c) => c.count) %></div><div class="s"><%= sum((c) => c.girls) %> F · <%= sum((c) => c.boys) %> G · <%= sum((c) => c.newOnes) %> nouveaux</div></div>
+  <div class="kpi ok"><div class="l">Encaissé (année)</div><div class="v"><%= fmt.money(sum((c) => c.paid)) %></div><div class="s">sur <%= fmt.money(sum((c) => c.expected)) %> attendus</div></div>
+  <div class="kpi bad"><div class="l">Impayés échus</div><div class="v"><%= fmt.money(sum((c) => c.overdue)) %></div><div class="s"><%= sum((c) => c.late) %> élève(s) · recouvrement <%= rate %> %</div></div>
+  <div class="kpi"><div class="l">Dépenses (année)</div><div class="v"><%= fmt.money(months.reduce((a, m) => a + m.expenses, 0)) %></div><div class="s">Solde : <%= fmt.money(months.reduce((a, m) => a + m.income - m.expenses, 0)) %></div></div>
+</div>
+<div class="card"><h2>Statistiques par classe</h2><div class="table-wrap"><table>
+  <thead><tr><th>Classe</th><th class="num">Effectif</th><th class="num">F / G</th><th class="num">Attendu à date</th><th class="num">Encaissé</th><th class="num">Impayés</th><th class="num">Élèves en retard</th><th class="num">Moy. classe T<%= t %></th><th class="num">Réussite T<%= t %></th></tr></thead>
+  <tbody>
+  <% byClass.forEach((c) => { %>
+    <tr><td><%= c.name %></td><td class="num"><%= c.count %></td><td class="num"><%= c.girls %> / <%= c.boys %></td><td class="num"><%= fmt.money(c.dueToDate, false) %></td><td class="num"><%= fmt.money(c.paid, false) %></td>
+      <td class="num" style="color:var(--bad)"><%= fmt.money(c.overdue, false) %></td><td class="num"><%= c.late %></td><td class="num"><%= c.classAverage ?? '—' %></td><td class="num"><%= c.graded ? Math.round(c.passed / c.graded * 100) + ' %' : '—' %></td></tr>
+  <% }) %>
+  </tbody>
+  <tfoot><tr><td>Total</td><td class="num"><%= sum((c) => c.count) %></td><td class="num"><%= sum((c) => c.girls) %> / <%= sum((c) => c.boys) %></td><td class="num"><%= fmt.money(totalDue, false) %></td><td class="num"><%= fmt.money(sum((c) => c.paid), false) %></td><td class="num"><%= fmt.money(sum((c) => c.overdue), false) %></td><td class="num"><%= sum((c) => c.late) %></td><td colspan="2"></td></tr></tfoot>
+</table></div>
+<% if (!print) { %><div class="tabs" style="margin-top:1rem;border:0"><% [1, 2, 3].forEach((x) => { %><a class="<%= x === t ? 'on' : '' %>" href="?trimestre=<%= x %>">Résultats T<%= x %></a><% }) %></div><% } %>
+</div>
+<div class="grid g2">
+  <div class="card"><h2>Recettes et dépenses par mois</h2><table>
+    <thead><tr><th>Mois</th><th class="num">Recettes</th><th class="num">Dépenses</th><th class="num">Solde</th></tr></thead>
+    <tbody><% months.forEach((m) => { %><tr><td><%= m.label %></td><td class="num"><%= fmt.money(m.income, false) %></td><td class="num"><%= fmt.money(m.expenses, false) %></td><td class="num"><%= fmt.money(m.income - m.expenses, false) %></td></tr><% }) %></tbody>
+  </table></div>
+  <div class="card"><h2>Dépenses par catégorie</h2><table><tbody>
+    <% expCat.forEach((c) => { %><tr><td><%= c.category %></td><td class="num"><%= fmt.money(c.total) %></td></tr><% }) %>
+    <% if (!expCat.length) { %><tr><td class="empty">Aucune dépense.</td></tr><% } %>
+  </tbody></table>
+  <h2 style="margin-top:1rem">Encaissements par mode</h2><table><tbody>
+    <% methods.forEach((m) => { %><tr><td><%= fmt.METHODS[m.method] %></td><td class="num"><%= m.n %></td><td class="num"><%= fmt.money(m.total) %></td></tr><% }) %>
+  </tbody></table></div>
+</div>
+<div class="card"><h2>Points de contrôle</h2>
+  <dl class="info">
+    <dt>Paiements annulés (année)</dt><dd><%= cancelled.n %> pour <%= fmt.money(cancelled.s) %> <% if (!print) { %>— <a href="/journal">voir le journal</a><% } %></dd>
+    <dt>Élèves avec réduction</dt><dd><%= discounts %></dd>
+    <dt>Départs</dt><dd><%= left.map((l) => l.n + ' ' + l.status).join(', ') || 'aucun' %></dd>
+  </dl>
+</div>
+<% if (print) { %></div><%- include('../partials/print-bottom') %><% } else { %><%- include('../partials/bottom') %><% } %>

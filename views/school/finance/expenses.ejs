@@ -1,0 +1,36 @@
+<%- include('../../partials/top') %>
+<div class="page-head"><div><h1>Dépenses</h1><div class="muted">Du <%= fmt.date(from) %> au <%= fmt.date(to) %> · total <strong><%= fmt.money(total) %></strong></div></div></div>
+<div class="grid g2">
+  <form method="post" action="/depenses" class="card">
+    <%- include('../../partials/csrf') %>
+    <h2>Nouvelle dépense</h2>
+    <div class="row">
+      <div class="field"><label>Catégorie *</label><select name="category"><% categories.forEach((c) => { %><option><%= c %></option><% }) %></select></div>
+      <div class="field"><label>Montant (FCFA) *</label><input name="amount" inputmode="numeric" required></div>
+      <div class="field"><label>Date</label><input type="date" name="spent_at" value="<%= fmt.today() %>"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Bénéficiaire</label><input name="beneficiary"></div>
+      <div class="field"><label>Description</label><input name="description"></div>
+    </div>
+    <button class="btn primary">Enregistrer</button>
+  </form>
+  <div class="card"><h2>Par catégorie</h2><table><tbody>
+    <% byCat.forEach((c) => { %><tr><td><%= c.category %></td><td class="num"><%= fmt.money(c.total) %></td></tr><% }) %>
+    <% if (!byCat.length) { %><tr><td class="empty">—</td></tr><% } %>
+  </tbody></table></div>
+</div>
+<form class="card filters" method="get">
+  <div class="field"><label>Du</label><input type="date" name="du" value="<%= from %>"></div>
+  <div class="field"><label>Au</label><input type="date" name="au" value="<%= to %>"></div>
+  <button class="btn">Afficher</button>
+</form>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Catégorie</th><th>Bénéficiaire</th><th>Description</th><th>Saisie par</th><th class="num">Montant</th><th></th></tr></thead>
+  <tbody>
+  <% list.forEach((e) => { %><tr><td><%= fmt.date(e.spent_at) %></td><td><%= e.category %></td><td><%= e.beneficiary || '' %></td><td><%= e.description || '' %></td><td><%= e.recorder || '' %></td><td class="num"><%= fmt.money(e.amount) %></td>
+    <td><% if (can()) { %><form method="post" action="/depenses/<%= e.id %>/supprimer" class="inline"><%- include('../../partials/csrf') %><button class="btn sm danger" data-confirm="Supprimer cette dépense ?">Supprimer</button></form><% } %></td></tr><% }) %>
+  <% if (!list.length) { %><tr><td colspan="7" class="empty">Aucune dépense sur la période.</td></tr><% } %>
+  </tbody>
+</table></div></div>
+<%- include('../../partials/bottom') %>

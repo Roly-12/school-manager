@@ -1,0 +1,43 @@
+<%- include('../../partials/top') %>
+<div class="page-head"><h1>Nouvelle inscription</h1><span class="muted">Année <%= year.label %></span></div>
+<% if (!classes.length) { %><div class="flash info">Créez d'abord une classe : <a href="/classes/nouvelle">nouvelle classe</a>.</div><% } %>
+<form method="post" action="/eleves" class="card">
+  <%- include('../../partials/csrf') %>
+  <fieldset><legend>Élève</legend>
+    <%- include('_fields') %>
+    <div class="field" style="max-width:240px"><label>Matricule</label><input name="matricule" placeholder="Automatique si vide"></div>
+  </fieldset>
+  <fieldset><legend>Parent / tuteur principal</legend>
+    <p class="muted">Le téléphone sert aux confirmations de paiement et aux rappels. S'il est déjà connu (frère, sœur), le parent est automatiquement relié.</p>
+    <div class="row">
+      <div class="field"><label>Nom complet *</label><input name="g_name" required></div>
+      <div class="field"><label>Lien</label><select name="g_relation"><option>Père</option><option>Mère</option><option>Tuteur</option><option>Tutrice</option><option>Autre</option></select></div>
+      <div class="field"><label>Téléphone *</label><input name="g_phone" required placeholder="06 123 45 67"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Autre téléphone</label><input name="g_phone2"></div>
+      <div class="field"><label>Profession</label><input name="g_profession"></div>
+      <div class="field"><label>Recevoir les messages par</label><select name="g_channel"><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option><option value="aucun">Aucun</option></select></div>
+    </div>
+    <label class="check"><input type="checkbox" name="send_pin" value="1" checked> Envoyer au parent son code d'accès à l'espace parents</label>
+  </fieldset>
+  <fieldset><legend>Classe et frais</legend>
+    <div class="row">
+      <div class="field"><label>Classe *</label><select name="class_id" required>
+        <% classes.forEach((c) => { %><option value="<%= c.id %>" <%= String(e.class_id) === String(c.id) ? 'selected' : '' %>><%= c.name %> — inscription <%= fmt.money(c.enrollment_fee) %>, mensualité <%= fmt.money(c.monthly_fee) %></option><% }) %>
+      </select></div>
+    </div>
+    <% if (can()) { %>
+    <div class="row">
+      <div class="field"><label>Réduction mensuelle (FCFA)</label><input name="monthly_discount" inputmode="numeric" placeholder="0"><small>Ex. : fratrie, enfant du personnel.</small></div>
+      <div class="field"><label>Motif de la réduction</label><input name="discount_reason"></div>
+      <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="exempt_fee" value="1"> Dispensé des frais d'inscription</label></div>
+    </div>
+    <% } %>
+  </fieldset>
+  <div class="actions">
+    <button class="btn primary lg" name="then_pay" value="1">Inscrire et encaisser</button>
+    <button class="btn lg">Inscrire seulement</button>
+  </div>
+</form>
+<%- include('../../partials/bottom') %>

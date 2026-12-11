@@ -1,0 +1,45 @@
+<%- include('../partials/head') %>
+<body>
+<header class="public-top"><a class="brand" href="/admin"><span>K</span> Kelasi · Plateforme</a><a class="btn" href="/admin">← Établissements</a></header>
+<main class="public">
+<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>
+<h1><%= s.name %></h1>
+<p class="muted"><%= s.city || '' %> · <%= s.phone ? fmt.phoneDisplay(s.phone) : '' %> · créé le <%= fmt.date(s.created_at) %> · identifiant « <%= s.slug %> »</p>
+<div class="kpis">
+  <div class="kpi"><div class="l">Statut</div><div class="v"><span class="badge b-<%= state %>"><%= state %></span></div><div class="s">jusqu'au <%= fmt.date(s.subscription_ends_at) %> (<%= days %> j)</div></div>
+  <div class="kpi"><div class="l">Formule</div><div class="v"><%= plans.plan(s.plan).name %></div></div>
+  <div class="kpi"><div class="l">Élèves</div><div class="v"><%= students %></div></div>
+  <div class="kpi"><div class="l">SMS ce mois</div><div class="v"><%= sms %></div></div>
+</div>
+<div class="grid g2">
+  <form method="post" action="/admin/ecoles/<%= s.id %>/abonnement" class="card"><%- include('../partials/csrf') %>
+    <h2>Enregistrer un paiement d'abonnement</h2>
+    <div class="row">
+      <div class="field"><label>Formule</label><select name="plan"><% Object.entries(PLANS).forEach(([k, p]) => { %><option value="<%= k %>" <%= s.plan === k ? 'selected' : '' %>><%= p.name %> (<%= fmt.money(p.price) %>/mois)</option><% }) %></select></div>
+      <div class="field"><label>Durée (mois)</label><input name="months" value="1" inputmode="numeric"></div>
+      <div class="field"><label>Montant (vide = tarif)</label><input name="amount" inputmode="numeric"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Mode</label><select name="method"><% Object.entries(fmt.METHODS).forEach(([k, v]) => { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
+      <div class="field"><label>Référence</label><input name="reference"></div>
+      <div class="field"><label>Date</label><input type="date" name="paid_at" value="<%= fmt.today() %>"></div>
+    </div>
+    <button class="btn primary">Prolonger l'abonnement</button>
+  </form>
+  <form method="post" action="/admin/ecoles/<%= s.id %>/statut" class="card"><%- include('../partials/csrf') %>
+    <h2>Modifier</h2>
+    <div class="row">
+      <div class="field"><label>Formule</label><select name="plan"><% Object.entries(PLANS).forEach(([k, p]) => { %><option value="<%= k %>" <%= s.plan === k ? 'selected' : '' %>><%= p.name %></option><% }) %></select></div>
+      <div class="field"><label>Échéance</label><input type="date" name="ends_at" value="<%= s.subscription_ends_at %>"></div>
+      <div class="field"><label>Accès</label><select name="status"><option value="">Inchangé</option><option value="suspendu">Suspendre</option><option value="reactiver">Réactiver</option></select></div>
+    </div>
+    <button class="btn">Enregistrer</button>
+  </form>
+</div>
+<div class="card"><h2>Paiements d'abonnement</h2><table>
+  <thead><tr><th>Date</th><th>Formule</th><th class="num">Mois</th><th class="num">Montant</th><th>Mode / réf.</th><th>Jusqu'au</th><th>Par</th></tr></thead>
+  <tbody><% history.forEach((h) => { %><tr><td><%= fmt.date(h.paid_at) %></td><td><%= plans.plan(h.plan).name %></td><td class="num"><%= h.months %></td><td class="num"><%= fmt.money(h.amount) %></td><td><%= fmt.METHODS[h.method] || '' %> <%= h.reference || '' %></td><td><%= fmt.date(h.new_end) %></td><td><%= h.recorder || '' %></td></tr><% }) %>
+  <% if (!history.length) { %><tr><td colspan="7" class="empty">Aucun paiement.</td></tr><% } %></tbody>
+</table></div>
+<div class="card"><h2>Utilisateurs</h2><table><tbody><% users.forEach((u) => { %><tr><td><%= u.name %></td><td><%= u.login %></td><td><%= fmt.ROLES[u.role] %></td><td><%= u.active ? '' : 'désactivé' %></td><td><%= u.last_login_at ? fmt.date(u.last_login_at) : 'jamais' %></td></tr><% }) %></tbody></table></div>
+</main></body></html>

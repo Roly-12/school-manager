@@ -1,0 +1,55 @@
+<%- include('../partials/print-top') %>
+<div class="toolbar no-print">
+  <a class="btn" href="/eleves/<%= enr.student_id %>">Dossier de l'élève</a>
+  <a class="btn" href="/paiements/nouveau">Nouveau paiement</a>
+  <a class="btn" href="?format=<%= ticket ? 'a4' : 'ticket' %>"><%= ticket ? 'Format A4' : 'Format ticket (petite imprimante)' %></a>
+  <% if (wa) { %><a class="btn wa" href="<%= wa %>" target="_blank" rel="noopener">Envoyer la confirmation au parent sur WhatsApp</a><% } %>
+</div>
+<% if (flash) { %><div class="toolbar no-print"><div class="flash <%= flash.type %>" style="width:100%"><%= flash.text %></div></div><% } %>
+<% for (const copy of ticket ? ['Parent'] : ['Parent', 'École']) { %>
+<div class="doc <%= ticket ? 'ticket' : '' %>">
+  <% if (ticket) { %>
+    <div style="text-align:center"><strong><%= school.name %></strong><br><%= school.city || '' %> <%= school.phone ? '· ' + fmt.phoneDisplay(school.phone) : '' %></div>
+    <hr>
+  <% } else { %>
+    <div class="letterhead">
+      <div><h1><%= school.name %></h1><div class="muted"><%= [school.address, school.city].filter(Boolean).join(', ') %><%= school.phone ? ' · ' + fmt.phoneDisplay(school.phone) : '' %></div></div>
+      <div style="text-align:right"><strong>REÇU N° <%= p.receipt_no %></strong><br><span class="muted">Exemplaire <%= copy %></span></div>
+    </div>
+  <% } %>
+  <% if (p.status === 'annule') { %><div class="stamp-cancel">REÇU ANNULÉ — <%= p.cancel_reason %></div><% } %>
+  <% if (ticket) { %><div style="text-align:center"><strong>REÇU N° <%= p.receipt_no %></strong></div><% } %>
+  <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start">
+    <dl class="info">
+      <dt>Date</dt><dd><%= fmt.date(p.paid_at) %></dd>
+      <dt>Élève</dt><dd><strong><%= enr.last_name %> <%= enr.first_name %></strong> (mat. <%= enr.matricule %>)</dd>
+      <dt>Classe</dt><dd><%= enr.class_name %> · <%= enr.year_label %></dd>
+      <dt>Versé par</dt><dd><%= p.payer_name || '—' %></dd>
+      <dt>Mode</dt><dd><%= fmt.METHODS[p.method] %><%= p.reference ? ' · réf. ' + p.reference : '' %></dd>
+      <dt>Montant</dt><dd><strong style="font-size:1.2em"><%= fmt.money(p.amount) %></strong></dd>
+      <dt>En lettres</dt><dd><em><%= fmt.words(p.amount) %> francs CFA</em></dd>
+      <dt>Reste à payer</dt><dd><strong><%= fmt.money(balanceAfter) %></strong> pour l'année</dd>
+      <dt>Reçu par</dt><dd><%= p.cashier || '—' %></dd>
+    </dl>
+    <% if (!ticket) { %><div style="text-align:center;font-size:11px"><%- qr %><br>Vérifier ce reçu :<br><strong><%= p.verify_code %></strong></div><% } %>
+  </div>
+  <% if (ticket) { %><div style="text-align:center;margin-top:.5rem"><%- qr %><br>Code de vérification : <strong><%= p.verify_code %></strong><br><small><%= verifyUrl %></small></div><% } %>
+  <% if (!ticket) { %>
+    <p class="muted" style="font-size:11px;margin-top:1rem">Vérifiez l'authenticité de ce reçu en scannant le QR code ou sur <%= baseUrl %>/v avec le code <%= p.verify_code %>. Tout paiement doit faire l'objet d'un reçu.</p>
+    <div class="sign"><div>Signature du payeur</div><div>Cachet et signature de l'école</div></div>
+  <% } %>
+</div>
+<% } %>
+<% if (can() && p.status === 'valide') { %>
+<div class="toolbar no-print">
+  <details class="card" style="width:100%"><summary>Annuler ce paiement (erreur de saisie)</summary>
+    <form method="post" action="/paiements/<%= p.id %>/annuler" style="margin-top:.75rem"><%- include('../partials/csrf') %>
+      <div class="field"><label>Motif de l'annulation *</label><input name="reason" required minlength="5"></div>
+      <button class="btn danger" data-confirm="Annuler définitivement ce paiement ? Le reçu sera marqué ANNULÉ.">Annuler le paiement</button>
+    </form>
+  </details>
+</div>
+<% } else if (p.status === 'annule') { %>
+<div class="toolbar no-print"><p class="muted">Annulé le <%= fmt.date(p.cancelled_at) %> par <%= p.canceller || '—' %>.</p></div>
+<% } %>
+<%- include('../partials/print-bottom') %>

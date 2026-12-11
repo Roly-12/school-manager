@@ -1,0 +1,15 @@
+<%- include('../../partials/top') %>
+<div class="page-head"><div><h1>Enseignants</h1><div class="muted"><%= list.filter((t) => t.active).length %> actif(s)</div></div>
+  <% if (can()) { %><a class="btn primary" href="/enseignants/nouveau">+ Nouvel enseignant</a><% } %></div>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>Nom</th><th>Téléphone</th><th>Spécialité</th><th>Enseigne</th><th class="num">Absences</th><th>Compte</th><th></th></tr></thead>
+  <tbody>
+  <% list.forEach((t) => { %>
+    <tr style="<%= t.active ? '' : 'opacity:.55' %>"><td><strong><%= t.last_name %></strong> <%= t.first_name %><%= t.active ? '' : ' (inactif)' %></td><td><%= fmt.phoneDisplay(t.phone) %></td><td><%= t.specialty || '' %></td>
+      <td><small><%= t.teaching || '—' %></small></td><td class="num"><%= t.absences %></td><td><small><%= t.login || 'aucun' %></small></td>
+      <td class="nowrap"><a class="btn sm" href="/emploi-du-temps?enseignant=<%= t.id %>">Emploi du temps</a> <% if (can()) { %><a class="btn sm" href="/enseignants/<%= t.id %>/modifier">Modifier</a><% } %></td></tr>
+  <% }) %>
+  <% if (!list.length) { %><tr><td colspan="7" class="empty">Aucun enseignant.</td></tr><% } %>
+  </tbody>
+</table></div></div>
+<%- include('../../partials/bottom') %>

@@ -1,0 +1,17 @@
+<%- include('top') %>
+<h1>Bonjour <%= guardian.name %></h1>
+<p class="muted"><%= school.name %> · année <%= year ? year.label : '' %></p>
+<% kids.forEach((k) => { %>
+<div class="card">
+  <h2><span><%= k.first_name %> <%= k.last_name %> <small class="muted"><%= k.class_name || 'non inscrit cette année' %></small></span><a class="btn sm primary" href="/parent/eleve/<%= k.id %>">Voir le détail</a></h2>
+  <% if (k.acc) { %>
+  <div class="kpis" style="margin:0">
+    <div class="kpi ok"><div class="l">Déjà payé</div><div class="v"><%= fmt.money(k.acc.paid) %></div></div>
+    <div class="kpi"><div class="l">Reste à payer (année)</div><div class="v"><%= fmt.money(k.acc.balance) %></div></div>
+    <div class="kpi <%= k.acc.overdue ? 'bad' : 'ok' %>"><div class="l">En retard</div><div class="v"><%= fmt.money(k.acc.overdue) %></div><div class="s"><%= k.acc.overdueLabels.join(', ') || 'Aucun retard' %></div></div>
+  </div>
+  <% } %>
+</div>
+<% }) %>
+<div class="flash info">Payez uniquement au secrétariat ou par Mobile Money au numéro officiel de l'école, et exigez toujours un reçu. Chaque paiement apparaît ici et vous est confirmé par SMS. Si un paiement n'apparaît pas, contactez la direction<%= school.phone ? ' au ' + fmt.phoneDisplay(school.phone) : '' %>.</div>
+<%- include('../partials/public-bottom') %>

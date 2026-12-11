@@ -1,0 +1,18 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1>Classes</h1><div class="muted">Année <%= year.label %> · <%= classes.reduce((a, c) => a + c.count, 0) %> élèves</div></div>
+  <% if (can()) { %><a class="btn primary" href="/classes/nouvelle">+ Nouvelle classe</a><% } %>
+</div>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>Classe</th><th>Niveau</th><th>Titulaire</th><th class="num">Effectif</th><th class="num">Filles / Garçons</th><% if (can('comptable', 'secretaire')) { %><th class="num">Inscription</th><th class="num">Mensualité</th><% } %><th></th></tr></thead>
+  <tbody>
+  <% classes.forEach((c) => { %>
+    <tr><td><a href="/classes/<%= c.id %>"><strong><%= c.name %></strong></a></td><td><%= c.level || '' %></td><td><%= c.t_last ? c.t_first + ' ' + c.t_last : '—' %></td>
+      <td class="num"><%= c.count %><%= c.capacity ? ' / ' + c.capacity : '' %></td><td class="num"><%= c.girls %> / <%= c.count - c.girls %></td>
+      <% if (can('comptable', 'secretaire')) { %><td class="num"><%= fmt.money(c.enrollment_fee) %></td><td class="num"><%= fmt.money(c.monthly_fee) %></td><% } %>
+      <td class="nowrap"><a class="btn sm" href="/documents/liste/<%= c.id %>">Liste</a> <a class="btn sm" href="/emploi-du-temps?classe=<%= c.id %>">Emploi du temps</a></td></tr>
+  <% }) %>
+  <% if (!classes.length) { %><tr><td colspan="8" class="empty">Aucune classe pour cette année.</td></tr><% } %>
+  </tbody>
+</table></div></div>
+<%- include('../../partials/bottom') %>

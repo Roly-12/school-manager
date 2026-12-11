@@ -1,0 +1,170 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1><%= fmt.fullName(s) %></h1>
+    <div class="muted">Matricule <%= s.matricule %><%= current ? ' · ' + current.class_name + ' (' + year.label + ')' : ' · non inscrit en ' + year.label %></div></div>
+  <div class="actions">
+    <% if (current) { %>
+      <a class="btn primary" href="/paiements/nouveau?inscription=<%= current.id %>">Encaisser</a>
+      <% if (acc && acc.balance > 0) { %><form method="post" action="/inscriptions/<%= current.id %>/rappel" class="inline"><%- include('../../partials/csrf') %><button class="btn">Envoyer un rappel</button></form><% } %>
+      <a class="btn" href="/documents/certificat/<%= current.id %>">Certificat</a>
+      <a class="btn" href="/documents/fiche/<%= current.id %>">Fiche d'inscription</a>
+    <% } %>
+    <a class="btn" href="/eleves/<%= s.id %>/modifier">Modifier</a>
+  </div>
+</div>
+
+<% if (current && acc) { %>
+<div class="kpis">
+  <div class="kpi"><div class="l">Total de l'année</div><div class="v"><%= fmt.money(acc.total) %></div><div class="s"><%= current.monthly_discount ? 'Réduction ' + fmt.money(current.monthly_discount) + '/mois' : '' %></div></div>
+  <div class="kpi ok"><div class="l">Déjà payé</div><div class="v"><%= fmt.money(acc.paid) %></div></div>
+  <div class="kpi"><div class="l">Reste à payer</div><div class="v"><%= fmt.money(acc.balance) %></div></div>
+  <div class="kpi <%= acc.overdue ? 'bad' : 'ok' %>"><div class="l">En retard</div><div class="v"><%= fmt.money(acc.overdue) %></div><div class="s"><%= acc.overdueLabels.join(', ') || 'Aucun retard' %></div></div>
+</div>
+<div class="card">
+  <h2>Échéancier <%= year.label %></h2>
+  <div class="months">
+    <% acc.items.forEach((it) => { %>
+      <div class="month <%= it.status %> <%= it.late ? 'late' : '' %>">
+        <b><%= it.label %></b>
+        <%= fmt.money(it.amount) %><br>
+        <% if (it.status === 'paye') { %><span class="badge b-paye">Payé</span>
+        <% } else if (it.status === 'partiel') { %><span class="badge b-partiel">Reste <%= fmt.money(it.rest) %></span>
+        <% } else { %><span class="badge <%= it.late ? 'b-impaye' : '' %>"><%= it.late ? 'Impayé' : 'À venir' %></span><% } %>
+        <br><small>Échéance <%= fmt.date(it.due) %></small>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<% } %>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Identité</h2>
+    <dl class="info">
+      <dt>Sexe</dt><dd><%= s.gender === 'F' ? 'Fille' : s.gender === 'M' ? 'Garçon' : '—' %></dd>
+      <dt>Naissance</dt><dd><%= fmt.date(s.birth_date) || '—' %><%= s.birth_place ? ' à ' + s.birth_place : '' %></dd>
+      <dt>Adresse</dt><dd><%= s.address || '—' %></dd>
+      <dt>École précédente</dt><dd><%= s.previous_school || '—' %></dd>
+      <dt>Médical</dt><dd><%= s.medical_notes || '—' %></dd>
+      <dt>Observations</dt><dd><%= s.notes || '—' %></dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Parents / tuteurs</h2>
+    <% guardians.forEach((g) => { %>
+      <div style="border-bottom:1px solid var(--line);padding-bottom:.75rem;margin-bottom:.75rem">
+        <strong><%= g.name %></strong> <% if (g.is_primary) { %><span class="badge b-info">Principal</span><% } %> <small><%= g.relation || '' %></small><br>
+        <a href="tel:<%= g.phone %>"><%= fmt.phoneDisplay(g.phone) %></a><%= g.phone2 ? ' · ' + fmt.phoneDisplay(g.phone2) : '' %> · messages par <%= g.channel %>
+        <% if (g.profession) { %><br><small><%= g.profession %></small><% } %>
+        <br><small>Espace parents : <%= g.pin_hash ? 'code envoyé' : 'pas encore de code' %></small>
+        <div class="actions" style="margin-top:.4rem">
+          <form method="post" action="/tuteurs/<%= g.id %>/code" class="inline"><%- include('../../partials/csrf') %><button class="btn sm" data-confirm="Générer et envoyer un nouveau code d'accès à ce parent ?"><%= g.pin_hash ? 'Renvoyer un code' : 'Envoyer le code d\'accès' %></button></form>
+          <% if (!g.is_primary) { %><form method="post" action="/eleves/<%= s.id %>/tuteurs/<%= g.id %>/principal" class="inline"><%- include('../../partials/csrf') %><button class="btn sm">Définir principal</button></form><% } %>
+          <details><summary class="btn sm">Modifier</summary>
+            <form method="post" action="/tuteurs/<%= g.id %>" style="margin-top:.5rem"><%- include('../../partials/csrf') %>
+              <div class="row">
+                <div class="field"><label>Nom</label><input name="name" value="<%= g.name %>" required></div>
+                <div class="field"><label>Lien</label><input name="relation" value="<%= g.relation || '' %>"></div>
+                <div class="field"><label>Téléphone</label><input name="phone" value="<%= g.phone %>" required></div>
+                <div class="field"><label>Autre tél.</label><input name="phone2" value="<%= g.phone2 || '' %>"></div>
+                <div class="field"><label>Profession</label><input name="profession" value="<%= g.profession || '' %>"></div>
+                <div class="field"><label>Canal</label><select name="channel"><% ['sms', 'whatsapp', 'aucun'].forEach((c) => { %><option <%= g.channel === c ? 'selected' : '' %>><%= c %></option><% }) %></select></div>
+              </div>
+              <button class="btn sm primary">Enregistrer</button>
+            </form>
+          </details>
+          <form method="post" action="/eleves/<%= s.id %>/tuteurs/<%= g.id %>/retirer" class="inline"><%- include('../../partials/csrf') %><button class="btn sm danger" data-confirm="Retirer ce parent du dossier ?">Retirer</button></form>
+        </div>
+      </div>
+    <% }) %>
+    <details><summary>+ Ajouter un parent / tuteur</summary>
+      <form method="post" action="/eleves/<%= s.id %>/tuteurs" style="margin-top:.75rem"><%- include('../../partials/csrf') %>
+        <div class="row">
+          <div class="field"><label>Nom *</label><input name="name" required></div>
+          <div class="field"><label>Lien</label><input name="relation" placeholder="Mère, oncle..."></div>
+          <div class="field"><label>Téléphone *</label><input name="phone" required></div>
+          <div class="field"><label>Canal</label><select name="channel"><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option><option value="aucun">Aucun</option></select></div>
+        </div>
+        <button class="btn primary sm">Ajouter</button>
+      </form>
+    </details>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Historique des paiements</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Reçu</th><th>Année</th><th>Mode</th><th>Encaissé par</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+    <tbody>
+    <% payments.forEach((p) => { %>
+      <tr class="<%= p.status === 'annule' ? 'cancelled' : '' %>"><td><%= fmt.date(p.paid_at) %></td><td><a href="/paiements/<%= p.id %>/recu"><%= p.receipt_no %></a></td><td><%= p.year_label %></td>
+        <td><%= fmt.METHODS[p.method] %><%= p.reference ? ' · ' + p.reference : '' %></td><td><%= p.cashier || '—' %></td><td class="num"><%= fmt.money(p.amount) %></td>
+        <td><span class="badge b-<%= p.status %>"><%= p.status === 'valide' ? 'Valide' : 'Annulé' %></span></td></tr>
+    <% }) %>
+    <% if (!payments.length) { %><tr><td colspan="7" class="empty">Aucun paiement.</td></tr><% } %>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Scolarité</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Année</th><th>Classe</th><th>Type</th><th>Statut</th><th class="num">Reste</th></tr></thead>
+      <tbody>
+      <% enrollments.forEach((e) => { %>
+        <tr><td><%= e.year_label %></td><td><%= e.class_name %></td><td><%= e.kind === 'reinscription' ? 'Réinscription' : 'Inscription' %></td>
+          <td><span class="badge b-<%= e.status %>"><%= e.status %></span><%= e.decision ? ' · ' + e.decision : '' %></td><td class="num"><%= fmt.money(e.acc.balance) %></td></tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+    <% if (current) { %>
+      <details style="margin-top:.75rem"><summary>Modifier l'inscription <%= year.label %> (classe, réduction, départ)</summary>
+        <form method="post" action="/inscriptions/<%= current.id %>" style="margin-top:.75rem"><%- include('../../partials/csrf') %>
+          <div class="row">
+            <div class="field"><label>Classe</label><select name="class_id"><% classes.forEach((c) => { %><option value="<%= c.id %>" <%= c.id === current.class_id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+            <div class="field"><label>Statut</label><select name="status">
+              <option value="actif" <%= current.status === 'actif' ? 'selected' : '' %>>Actif</option>
+              <option value="transfere" <%= current.status === 'transfere' ? 'selected' : '' %>>Transféré</option>
+              <option value="abandon" <%= current.status === 'abandon' ? 'selected' : '' %>>Abandon</option></select></div>
+            <div class="field"><label>Décision de fin d'année</label><select name="decision"><option value="">—</option>
+              <% ['admis', 'redouble', 'exclu'].forEach((d) => { %><option <%= current.decision === d ? 'selected' : '' %>><%= d %></option><% }) %></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Réduction mensuelle</label><input name="monthly_discount" value="<%= current.monthly_discount %>" <%= can() ? '' : 'readonly' %>></div>
+            <div class="field"><label>Motif</label><input name="discount_reason" value="<%= current.discount_reason || '' %>"></div>
+            <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="exempt_fee" value="1" <%= current.exempt_enrollment_fee ? 'checked' : '' %> <%= can() ? '' : 'disabled' %>> Dispensé frais d'inscription</label>
+              <% if (!can() && current.exempt_enrollment_fee) { %><input type="hidden" name="exempt_fee" value="1"><% } %></div>
+          </div>
+          <button class="btn primary sm">Enregistrer</button>
+        </form>
+      </details>
+    <% } else { %>
+      <form method="post" action="/eleves/<%= s.id %>/reinscription" class="filters" style="margin-top:.75rem"><%- include('../../partials/csrf') %>
+        <div class="field"><label>Réinscrire en <%= year.label %> dans</label><select name="class_id"><% classes.forEach((c) => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %></select></div>
+        <button class="btn primary">Réinscrire</button>
+      </form>
+    <% } %>
+  </div>
+  <div class="card">
+    <h2>Absences et retards récents</h2>
+    <div class="table-wrap"><table><tbody>
+      <% absences.forEach((a) => { %>
+        <tr><td><%= fmt.date(a.day) %></td><td><span class="badge b-<%= a.status %>"><%= a.status %><%= a.minutes ? ' ' + a.minutes + ' min' : '' %></span></td>
+          <td><%= a.justified ? 'Justifié' + (a.reason ? ' : ' + a.reason : '') : 'Non justifié' %></td></tr>
+      <% }) %>
+      <% if (!absences.length) { %><tr><td class="empty">Aucune absence.</td></tr><% } %>
+    </tbody></table></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Messages envoyés aux parents</h2>
+  <div class="table-wrap"><table><tbody>
+    <% messages.forEach((m) => { %>
+      <tr><td class="nowrap"><%= fmt.date(m.created_at) %></td><td><span class="badge"><%= m.kind %></span></td><td><%= m.body %></td><td><span class="badge b-<%= m.status %>"><%= m.status.replace('_', ' ') %></span></td></tr>
+    <% }) %>
+    <% if (!messages.length) { %><tr><td class="empty">Aucun message.</td></tr><% } %>
+  </tbody></table></div>
+</div>
+<%- include('../../partials/bottom') %>

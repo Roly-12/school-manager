@@ -1,0 +1,48 @@
+<%- include('../partials/public-top') %>
+<section class="hero">
+  <div>
+    <h1>Fini les cahiers : gérez votre école depuis votre téléphone.</h1>
+    <p>Effectifs exacts, frais de scolarité, acomptes et soldes en francs CFA, reçus numérotés, rappels aux parents par SMS ou WhatsApp, notes et bulletins. Le tout dans une seule application.</p>
+    <div class="actions">
+      <a class="btn primary lg" href="/inscription">Essai gratuit de 30 jours</a>
+      <a class="btn lg" href="/connexion">J'ai déjà un compte</a>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Ce que reçoit le parent à chaque paiement</h3>
+    <div class="sms-preview">Complexe scolaire Les Palmiers : paiement de 25&nbsp;000 FCFA reçu le 05/11/2026 pour Grâce MBEMBA (CM2). Reçu N° PALM-26-00042. Reste à payer pour l'année : 150&nbsp;000 FCFA. Vérifier le reçu : kelasi.app/v/7KQ2M9XA</div>
+    <p class="muted" style="margin-top:.75rem">Le parent sait exactement ce qui a été versé. L'argent de la scolarité ne peut plus être détourné en chemin.</p>
+  </div>
+</section>
+
+<h2>Tout ce dont l'école a besoin</h2>
+<div class="grid g3" style="margin-bottom:2rem">
+  <div class="feature"><h3>Gestion des élèves</h3><p>Inscriptions, réinscriptions, dossiers complets, contacts des parents, historique scolaire, matricules automatiques.</p></div>
+  <div class="feature"><h3>Frais et paiements</h3><p>Échéancier mensuel, paiements partiels, reçus avec QR code, soldes restants, Mobile Money (MTN, Airtel), rapport de caisse.</p></div>
+  <div class="feature"><h3>Pédagogie</h3><p>Classes, matières et coefficients, enseignants, emplois du temps, notes, moyennes, rangs et bulletins imprimables.</p></div>
+  <div class="feature"><h3>Présences</h3><p>Appel en quelques secondes, retards, justificatifs, absences des enseignants, notification immédiate des parents.</p></div>
+  <div class="feature"><h3>Documents</h3><p>Certificats de scolarité, attestations de paiement, fiches d'inscription, listes de classe : prêts à imprimer.</p></div>
+  <div class="feature"><h3>Direction</h3><p>Effectifs, recettes, impayés, dépenses, taux de recouvrement et résultats par classe, journal de toutes les actions.</p></div>
+</div>
+
+<h2>Contre les détournements</h2>
+<div class="grid g3" style="margin-bottom:2rem">
+  <div class="feature"><h3>Confirmation au parent</h3><p>Chaque encaissement envoie au parent le montant reçu et le reste à payer.</p></div>
+  <div class="feature"><h3>Reçus infalsifiables</h3><p>Numérotation continue et code de vérification : un faux reçu est détecté en un scan.</p></div>
+  <div class="feature"><h3>Rien ne s'efface</h3><p>Un paiement ne peut pas être supprimé. Seul le directeur peut l'annuler, avec un motif, et tout est tracé.</p></div>
+</div>
+
+<h2>Abonnements</h2>
+<div class="grid g3">
+  <% Object.entries(plans.PLANS).forEach(([k, p]) => { %>
+    <div class="card price">
+      <h3><%= p.name %></h3>
+      <div class="amount"><%= fmt.money(p.price) %></div>
+      <div class="muted">par mois · 2 mois offerts en annuel</div>
+      <p style="margin-top:.75rem"><%= p.description %></p>
+      <a class="btn primary" href="/inscription?formule=<%= k %>">Commencer l'essai</a>
+    </div>
+  <% }) %>
+</div>
+<p class="muted">Paiement de l'abonnement par MTN Mobile Money, Airtel Money ou virement.</p>
+<%- include('../partials/public-bottom') %>

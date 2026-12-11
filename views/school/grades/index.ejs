@@ -1,0 +1,13 @@
+<%- include('../../partials/top') %>
+<div class="page-head"><h1>Notes et bulletins</h1></div>
+<div class="card">
+  <% if (!classes.length) { %><p class="empty">Aucune classe disponible. <%= user.role === 'enseignant' ? 'La direction doit vous affecter à des matières.' : '' %></p><% } %>
+  <div class="table-wrap"><table><tbody>
+  <% classes.forEach((c) => { %>
+    <tr><td><strong><%= c.name %></strong></td>
+      <td class="nowrap"><% [1, 2, 3].forEach((t) => { %><a class="btn sm" href="/notes/classe/<%= c.id %>?trimestre=<%= t %>">Notes T<%= t %></a> <% }) %></td>
+      <td class="nowrap"><% [1, 2, 3].forEach((t) => { %><a class="btn sm" href="/bulletins/classe/<%= c.id %>?trimestre=<%= t %>">Résultats T<%= t %></a> <% }) %></td></tr>
+  <% }) %>
+  </tbody></table></div>
+</div>
+<%- include('../../partials/bottom') %>

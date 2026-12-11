@@ -1,0 +1,40 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1>Élèves</h1><div class="muted"><%= list.length %> élève(s) · année <%= year.label %></div></div>
+  <div class="actions">
+    <a class="btn" href="/eleves?vue=a-reinscrire">Élèves à réinscrire</a>
+    <a class="btn" href="/eleves/export.csv?<%= new URLSearchParams(query).toString() %>">Exporter (Excel/CSV)</a>
+    <a class="btn primary" href="/eleves/nouveau">+ Nouvelle inscription</a>
+  </div>
+</div>
+<form class="filters card" method="get">
+  <div class="field"><label>Recherche</label><input name="recherche" value="<%= query.recherche || '' %>" placeholder="Nom, matricule, téléphone parent"></div>
+  <div class="field"><label>Classe</label><select name="classe"><option value="">Toutes</option><% classes.forEach((c) => { %><option value="<%= c.id %>" <%= String(query.classe) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+  <div class="field"><label>Paiement</label><select name="statut">
+    <option value="">Tous</option>
+    <option value="ajour" <%= query.statut === 'ajour' ? 'selected' : '' %>>À jour</option>
+    <option value="retard" <%= query.statut === 'retard' ? 'selected' : '' %>>En retard</option>
+    <option value="solde" <%= query.statut === 'solde' ? 'selected' : '' %>>Année soldée</option>
+  </select></div>
+  <button class="btn primary">Filtrer</button>
+</form>
+<div class="card">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Matricule</th><th>Nom et prénom</th><th>Classe</th><th class="num">Payé</th><th class="num">Reste (année)</th><th>Situation</th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach((a) => { %>
+      <tr>
+        <td><%= a.matricule %></td>
+        <td><a href="/eleves/<%= a.student_id %>"><strong><%= a.last_name %></strong> <%= a.first_name %></a></td>
+        <td><%= a.class_name %></td>
+        <td class="num"><%= fmt.money(a.acc.paid) %></td>
+        <td class="num"><%= fmt.money(a.acc.balance) %></td>
+        <td><% if (a.acc.overdue > 0) { %><span class="badge b-bad">Retard <%= fmt.money(a.acc.overdue) %></span><% } else if (a.acc.balance === 0) { %><span class="badge b-ok">Soldé</span><% } else { %><span class="badge b-ok">À jour</span><% } %></td>
+        <td class="nowrap"><a class="btn sm" href="/paiements/nouveau?inscription=<%= a.enrollment_id %>">Encaisser</a></td>
+      </tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="7" class="empty">Aucun élève trouvé.</td></tr><% } %>
+    </tbody>
+  </table></div>
+</div>
+<%- include('../../partials/bottom') %>

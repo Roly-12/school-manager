@@ -1,0 +1,11 @@
+<%- include('head') %>
+<body>
+<header class="public-top">
+  <a class="brand" href="/"><span>K</span> Kelasi</a>
+  <nav class="actions">
+    <a class="btn" href="/parent/connexion">Espace parents</a>
+    <a class="btn primary" href="/connexion">Connexion école</a>
+  </nav>
+</header>
+<main class="public">
+<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>

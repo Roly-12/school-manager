@@ -1,0 +1,62 @@
+<%- include('head') %>
+<body>
+<%
+  const nav = [
+    { sec: 'Accueil' },
+    { href: '/tableau-de-bord', label: 'Tableau de bord' },
+    { sec: 'Élèves' },
+    { href: '/eleves', label: 'Élèves', roles: ['secretaire', 'comptable'] },
+    { href: '/eleves/nouveau', label: 'Nouvelle inscription', roles: ['secretaire', 'comptable'] },
+    { href: '/classes', label: 'Classes', roles: ['secretaire', 'comptable', 'enseignant'] },
+    { sec: 'Finances', roles: ['secretaire', 'comptable'] },
+    { href: '/paiements/nouveau', label: 'Encaisser', roles: ['secretaire', 'comptable'] },
+    { href: '/paiements', label: 'Paiements et reçus', roles: ['secretaire', 'comptable'] },
+    { href: '/impayes', label: 'Impayés et rappels', roles: ['secretaire', 'comptable'] },
+    { href: '/caisse', label: 'Rapport de caisse', roles: ['comptable'] },
+    { href: '/depenses', label: 'Dépenses', roles: ['comptable'] },
+    { sec: 'Pédagogie' },
+    { href: '/enseignants', label: 'Enseignants', roles: ['secretaire', 'comptable'] },
+    { href: '/emploi-du-temps', label: 'Emplois du temps', roles: ['secretaire', 'comptable', 'enseignant'] },
+    { href: '/notes', label: 'Notes', roles: ['secretaire', 'enseignant'] },
+    { href: '/presences', label: 'Appel / présences', roles: ['secretaire', 'enseignant'] },
+    { href: '/presences/rapport', label: 'Suivi des absences', roles: ['secretaire', 'comptable'] },
+    { href: '/presences/enseignants', label: 'Absences enseignants', roles: ['secretaire', 'comptable'] },
+    { sec: 'Administration', roles: ['secretaire', 'comptable'] },
+    { href: '/documents', label: 'Documents', roles: ['secretaire', 'comptable'] },
+    { href: '/communication', label: 'Messages aux parents', roles: ['secretaire', 'comptable'] },
+    { href: '/rapports', label: 'Rapports direction', roles: ['comptable'] },
+    { href: '/parametres', label: 'Paramètres', roles: [] },
+    { href: '/journal', label: "Journal d'activité", roles: [] },
+    { href: '/abonnement', label: 'Abonnement', roles: [] },
+  ];
+  const visible = (i) => !i.roles || can(...i.roles);
+  const active = (h) => path === h || (h !== '/eleves' && h !== '/paiements' && h !== '/presences' && path.startsWith(h + '/')) ;
+%>
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="brand"><span>K</span> Kelasi</div>
+    <div class="school-name"><%= school.name %><br><%= year ? 'Année ' + year.label : '' %></div>
+    <nav>
+      <% nav.filter(visible).forEach((i) => { %>
+        <% if (i.sec) { %><div class="sec"><%= i.sec %></div><% } else { %>
+        <a href="<%= i.href %>" class="<%= active(i.href) ? 'on' : '' %>"><%= i.label %></a>
+      <% } }) %>
+    </nav>
+  </aside>
+  <div class="main">
+    <% if (sub && (sub.status === 'expire' || sub.status === 'suspendu')) { %>
+      <div class="banner bad">Abonnement <%= sub.status === 'expire' ? 'expiré' : 'suspendu' %> : consultation seule. <a href="/abonnement">Renouveler</a></div>
+    <% } else if (sub && sub.daysLeft <= 7) { %>
+      <div class="banner"><%= sub.status === 'essai' ? "Période d'essai" : 'Abonnement' %> : <%= sub.daysLeft %> jour(s) restant(s). <a href="/abonnement">Voir l'abonnement</a></div>
+    <% } %>
+    <header class="top">
+      <button class="btn sm menu-btn no-print" onclick="document.getElementById('side').classList.toggle('open')" aria-label="Menu">☰ Menu</button>
+      <div class="muted" style="font-size:.85rem"><%= fmt.dateLong(fmt.today()) %></div>
+      <div class="who">
+        <span class="uname"><%= user.name %> · <%= fmt.ROLES[user.role] %></span>
+        <a href="/compte">Mon compte</a>
+        <form method="post" action="/deconnexion" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm">Déconnexion</button></form>
+      </div>
+    </header>
+    <main class="content">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>

@@ -1,0 +1,91 @@
+<%- include('../partials/top') %>
+<div class="page-head"><h1>Paramètres</h1></div>
+<div class="tabs">
+  <% [['ecole', "L'établissement"], ['annees', 'Années scolaires'], ['utilisateurs', 'Utilisateurs'], ['messages', 'Modèles de messages']].forEach(([k, v]) => { %><a class="<%= tab === k ? 'on' : '' %>" href="?onglet=<%= k %>"><%= v %></a><% }) %>
+</div>
+
+<% if (tab === 'ecole') { %>
+<form method="post" action="/parametres/ecole" class="card"><%- include('../partials/csrf') %>
+  <div class="row">
+    <div class="field"><label>Nom de l'établissement *</label><input name="name" value="<%= school.name %>" required></div>
+    <div class="field"><label>Nom du directeur (documents)</label><input name="director_name" value="<%= school.director_name || '' %>"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Adresse</label><input name="address" value="<%= school.address || '' %>"></div>
+    <div class="field"><label>Ville</label><input name="city" value="<%= school.city || '' %>"></div>
+    <div class="field"><label>Téléphone</label><input name="phone" value="<%= school.phone || '' %>"></div>
+    <div class="field"><label>E-mail</label><input name="email" type="email" value="<%= school.email || '' %>"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Devise / slogan</label><input name="motto" value="<%= school.motto || '' %>"></div>
+    <div class="field"><label>Préfixe des reçus</label><input name="receipt_prefix" value="<%= school.receipt_prefix %>" maxlength="6"><small>Ex. : <%= school.receipt_prefix %>-26-00001. Numérotation continue, impossible à modifier.</small></div>
+  </div>
+  <button class="btn primary">Enregistrer</button>
+</form>
+<% } %>
+
+<% if (tab === 'annees') { %>
+<div class="card">
+  <h2>Années scolaires</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Année</th><th>Calendrier des mensualités</th><th class="num">Inscriptions</th><th></th></tr></thead>
+    <tbody>
+    <% years.forEach((y) => { %>
+      <tr><td><strong><%= y.label %></strong> <% if (y.is_current) { %><span class="badge b-ok">En cours</span><% } %></td>
+        <td><form method="post" action="/parametres/annees" class="actions"><%- include('../partials/csrf') %><input type="hidden" name="update_id" value="<%= y.id %>">
+          <label style="font-weight:400">1er mois <input type="month" name="first_month" value="<%= y.first_month %>" style="width:auto"></label>
+          <label style="font-weight:400"><input name="months_count" value="<%= y.months_count %>" style="width:60px"> mois</label>
+          <label style="font-weight:400">échéance le <input name="due_day" value="<%= y.due_day %>" style="width:60px"></label>
+          <button class="btn sm">OK</button></form></td>
+        <td class="num"><%= y.n %></td>
+        <td><% if (!y.is_current) { %><form method="post" action="/parametres/annees" class="inline"><%- include('../partials/csrf') %><input type="hidden" name="current_id" value="<%= y.id %>"><button class="btn sm" data-confirm="Faire de <%= y.label %> l'année en cours ?">Définir en cours</button></form><% } %></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <form method="post" action="/parametres/annees" style="margin-top:1rem"><%- include('../partials/csrf') %>
+    <label class="check"><input type="checkbox" name="copy_classes" value="1" checked> Reprendre les classes, frais et matières</label>
+    <button class="btn primary" style="margin-top:.5rem">Préparer l'année suivante</button>
+  </form>
+  <p class="muted" style="margin-top:.75rem">À la rentrée : définissez la nouvelle année « en cours », puis réinscrivez les élèves depuis <a href="/eleves?vue=a-reinscrire">Élèves à réinscrire</a>.</p>
+</div>
+<% } %>
+
+<% if (tab === 'utilisateurs') { %>
+<div class="card">
+  <h2>Comptes d'accès</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Dernière connexion</th><th>Actions</th></tr></thead>
+    <tbody>
+    <% users.forEach((u) => { %>
+      <tr style="<%= u.active ? '' : 'opacity:.55' %>"><td><%= u.name %></td><td><%= u.login %></td><td><%= fmt.ROLES[u.role] %></td><td><%= u.last_login_at ? fmt.date(u.last_login_at) : 'jamais' %></td>
+        <td><form method="post" action="/parametres/utilisateurs" class="actions"><%- include('../partials/csrf') %><input type="hidden" name="id" value="<%= u.id %>">
+          <input type="password" name="password" placeholder="Nouveau mot de passe" style="max-width:190px" autocomplete="new-password">
+          <select name="active" style="width:auto"><option value="1">Actif</option><option value="0" <%= u.active ? '' : 'selected' %>>Désactivé</option></select>
+          <button class="btn sm">Enregistrer</button></form></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<form method="post" action="/parametres/utilisateurs" class="card"><%- include('../partials/csrf') %>
+  <h2>Nouveau compte</h2>
+  <div class="row">
+    <div class="field"><label>Nom complet</label><input name="name" required></div>
+    <div class="field"><label>Identifiant (e-mail ou téléphone)</label><input name="login" required></div>
+    <div class="field"><label>Rôle</label><select name="role"><option value="comptable">Comptable / Caissier</option><option value="secretaire">Secrétaire</option><option value="directeur">Directeur / Fondateur</option></select></div>
+    <div class="field"><label>Mot de passe (8 min.)</label><input type="password" name="password" minlength="8" required autocomplete="new-password"></div>
+  </div>
+  <button class="btn primary">Créer</button>
+  <p class="muted" style="margin-top:.75rem"><strong>Directeur</strong> : tout, y compris annuler un paiement et accorder une réduction. <strong>Comptable</strong> : encaissements, caisse, dépenses, rapports. <strong>Secrétaire</strong> : inscriptions, encaissements, présences, documents, messages. <strong>Enseignant</strong> (créé depuis la fiche enseignant) : appel et notes de ses matières.</p>
+</form>
+<% } %>
+
+<% if (tab === 'messages') { %>
+<form method="post" action="/parametres/modeles" class="card"><%- include('../partials/csrf') %>
+  <p class="muted">Variables disponibles : <code><%= VARIABLES %></code>. Un SMS fait 160 caractères ; au-delà il compte pour plusieurs SMS.</p>
+  <% Object.keys(TEMPLATE_LABELS).forEach((k) => { %>
+    <div class="field"><label><%= TEMPLATE_LABELS[k] %></label><textarea name="<%= k %>" rows="3" data-count="#c-<%= k %>"><%= templates[k] %></textarea><small id="c-<%= k %>"></small></div>
+  <% }) %>
+  <button class="btn primary">Enregistrer les modèles</button>
+</form>
+<% } %>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,53 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1>Encaisser un paiement</h1><div class="muted"><a href="/eleves/<%= enr.student_id %>"><%= enr.last_name %> <%= enr.first_name %></a> · <%= enr.class_name %> · <%= enr.year_label %></div></div>
+  <a class="btn" href="/paiements/nouveau">Autre élève</a>
+</div>
+<div class="grid g2">
+  <form method="post" action="/paiements" class="card">
+    <%- include('../../partials/csrf') %>
+    <input type="hidden" name="enrollment_id" value="<%= enr.id %>">
+    <% if (acc.balance === 0) { %><div class="flash success">L'année est entièrement payée pour cet élève.</div><% } %>
+    <div class="field">
+      <label for="amount">Montant reçu (FCFA) *</label>
+      <input id="amount" name="amount" inputmode="numeric" required autofocus data-balance="<%= acc.balance %>" style="font-size:1.3rem;font-weight:700">
+      <small id="after"></small>
+      <div class="actions" style="margin-top:.4rem">
+        <% if (acc.next) { %><button class="btn sm" data-fill="<%= acc.next.rest %>" data-target="#amount"><%= acc.next.label %> : <%= fmt.money(acc.next.rest) %></button><% } %>
+        <% if (acc.overdue && acc.overdue !== (acc.next && acc.next.rest)) { %><button class="btn sm" data-fill="<%= acc.overdue %>" data-target="#amount">Tout le retard : <%= fmt.money(acc.overdue) %></button><% } %>
+        <% if (acc.balance) { %><button class="btn sm" data-fill="<%= acc.balance %>" data-target="#amount">Solder l'année : <%= fmt.money(acc.balance) %></button><% } %>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Mode de paiement</label><select name="method" id="method"><% Object.entries(fmt.METHODS).forEach(([k, v]) => { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
+      <div class="field" id="reference-field"><label>Référence de la transaction *</label><input name="reference" placeholder="ID de transaction Mobile Money, n° chèque..."></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Versé par</label><input name="payer_name" value="<%= guardian ? guardian.name : '' %>"></div>
+      <div class="field"><label>Téléphone du payeur</label><input name="payer_phone"></div>
+      <div class="field"><label>Date</label><input type="date" name="paid_at" value="<%= fmt.today() %>" max="<%= fmt.today() %>"></div>
+    </div>
+    <div class="field"><label>Note</label><input name="note"></div>
+    <% if (guardian) { %>
+      <label class="check"><input type="checkbox" name="notify" value="1" checked onchange="this.nextElementSibling.value = this.checked ? '1' : '0'"><input type="hidden" name="notify" value="1">
+        Prévenir <%= guardian.name %> (<%= fmt.phoneDisplay(guardian.phone) %>) du paiement et du reste à payer</label>
+    <% } else { %><p class="muted">Aucun parent enregistré : pas de confirmation possible. <a href="/eleves/<%= enr.student_id %>">Ajouter un parent</a></p><% } %>
+    <div style="margin-top:1rem"><button class="btn primary lg" <%= acc.balance === 0 ? 'disabled' : '' %>>Enregistrer et imprimer le reçu</button></div>
+  </form>
+  <div class="card">
+    <h2>Situation de l'élève</h2>
+    <dl class="info" style="margin-bottom:1rem">
+      <dt>Total de l'année</dt><dd class="num"><%= fmt.money(acc.total) %></dd>
+      <dt>Déjà payé</dt><dd class="num"><%= fmt.money(acc.paid) %></dd>
+      <dt>Reste à payer</dt><dd class="num"><strong><%= fmt.money(acc.balance) %></strong></dd>
+      <dt>Dont en retard</dt><dd class="num" style="color:var(--bad)"><%= fmt.money(acc.overdue) %></dd>
+    </dl>
+    <div class="months">
+      <% acc.items.forEach((it) => { %>
+        <div class="month <%= it.status %> <%= it.late ? 'late' : '' %>"><b><%= it.label %></b><%= it.status === 'paye' ? 'Payé' : it.status === 'partiel' ? 'Reste ' + fmt.money(it.rest) : fmt.money(it.amount) %></div>
+      <% }) %>
+    </div>
+    <p class="muted" style="margin-top:.75rem">Le paiement solde d'abord les frais d'inscription, puis les mensualités les plus anciennes.</p>
+  </div>
+</div>
+<%- include('../../partials/bottom') %>

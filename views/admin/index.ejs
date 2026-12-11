@@ -1,0 +1,36 @@
+<%- include('../partials/head') %>
+<body>
+<header class="public-top"><a class="brand" href="/admin"><span>K</span> Kelasi · Plateforme</a>
+  <form method="post" action="/deconnexion" class="inline"><%- include('../partials/csrf') %><button class="btn sm">Déconnexion</button></form></header>
+<main class="public">
+<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>
+<div class="kpis">
+  <div class="kpi"><div class="l">Établissements</div><div class="v"><%= stats.total %></div><div class="s"><%= stats.active %> payants · <%= stats.trial %> en essai · <%= stats.expired %> expirés</div></div>
+  <div class="kpi ok"><div class="l">Revenu mensuel récurrent</div><div class="v"><%= fmt.money(stats.mrr) %></div></div>
+  <div class="kpi"><div class="l">Encaissé ce mois</div><div class="v"><%= fmt.money(stats.revenueMonth) %></div></div>
+  <div class="kpi"><div class="l">Élèves gérés</div><div class="v"><%= stats.students %></div></div>
+</div>
+<div class="card"><h2>Établissements</h2><div class="table-wrap"><table>
+  <thead><tr><th>École</th><th>Ville</th><th>Formule</th><th>Statut</th><th>Échéance</th><th class="num">Élèves</th><th>Dernière connexion</th></tr></thead>
+  <tbody><% schools.forEach((s) => { %>
+    <tr><td><a href="/admin/ecoles/<%= s.id %>"><strong><%= s.name %></strong></a></td><td><%= s.city || '' %></td><td><%= plans.plan(s.plan).name %></td>
+      <td><span class="badge b-<%= s.state %>"><%= s.state %></span></td><td><%= fmt.date(s.subscription_ends_at) %> <small class="muted">(<%= s.days %> j)</small></td>
+      <td class="num"><%= s.students %></td><td><%= s.last_login ? fmt.date(s.last_login) : '—' %></td></tr>
+  <% }) %></tbody>
+</table></div></div>
+<form method="post" action="/admin/ecoles" class="card"><%- include('../partials/csrf') %>
+  <h2>Créer un établissement</h2>
+  <div class="row">
+    <div class="field"><label>Nom de l'école</label><input name="name" required></div>
+    <div class="field"><label>Ville</label><input name="city"></div>
+    <div class="field"><label>Téléphone</label><input name="phone"></div>
+    <div class="field"><label>Formule</label><select name="plan"><% Object.entries(plans.PLANS).forEach(([k, p]) => { %><option value="<%= k %>"><%= p.name %></option><% }) %></select></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Nom du directeur</label><input name="adminName" required></div>
+    <div class="field"><label>Identifiant</label><input name="login" required></div>
+    <div class="field"><label>Mot de passe provisoire</label><input name="password" minlength="8" required></div>
+  </div>
+  <button class="btn primary">Créer</button>
+</form>
+</main></body></html>

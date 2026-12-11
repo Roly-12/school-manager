@@ -1,0 +1,36 @@
+<%- include('../../partials/top') %>
+<div class="page-head"><div><h1>Appel et présences</h1><div class="muted"><%= fmt.dateLong(day) %></div></div></div>
+<form class="card filters" method="get">
+  <div class="field"><label>Classe</label><select name="classe"><option value="">—</option><% classes.forEach((x) => { %><option value="<%= x.id %>" <%= c && c.id === x.id ? 'selected' : '' %>><%= x.name %></option><% }) %></select></div>
+  <div class="field"><label>Date</label><input type="date" name="date" value="<%= day %>" max="<%= fmt.today() %>"></div>
+  <button class="btn primary">Ouvrir l'appel</button>
+</form>
+<% if (!c) { %>
+<div class="card"><h2>Situation du <%= fmt.date(day) %></h2><div class="table-wrap"><table>
+  <thead><tr><th>Classe</th><th class="num">Absents</th><th class="num">Retards</th><th></th></tr></thead>
+  <tbody><% classes.forEach((x) => { %><tr><td><%= x.name %></td><td class="num"><%= x.absents %></td><td class="num"><%= x.retards %></td><td><a class="btn sm" href="?classe=<%= x.id %>&date=<%= day %>">Faire l'appel</a></td></tr><% }) %></tbody>
+</table></div></div>
+<% } else { %>
+<form method="post" action="/presences" class="card"><%- include('../../partials/csrf') %>
+  <input type="hidden" name="class_id" value="<%= c.id %>"><input type="hidden" name="day" value="<%= day %>">
+  <h2><span>Classe <%= c.name %> — <%= students.length %> élève(s)</span><button class="btn sm" id="all-present">Tous présents</button></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Élève</th><th>Présence</th><th>Retard (min)</th><th></th></tr></thead>
+    <tbody>
+    <% students.forEach((s) => { const st = s.status || 'present'; %>
+      <tr class="attendance-row"><td><%= s.last_name %> <%= s.first_name %></td>
+        <td class="nowrap">
+          <label><input type="radio" name="st_<%= s.enrollment_id %>" value="present" <%= st === 'present' ? 'checked' : '' %>> Présent</label>
+          <label><input type="radio" name="st_<%= s.enrollment_id %>" value="absent" <%= st === 'absent' ? 'checked' : '' %>> Absent</label>
+          <label><input type="radio" name="st_<%= s.enrollment_id %>" value="retard" <%= st === 'retard' ? 'checked' : '' %>> Retard</label>
+        </td>
+        <td><input name="min_<%= s.enrollment_id %>" value="<%= s.minutes || '' %>" style="width:80px" inputmode="numeric"></td>
+        <td><small><%= s.notified_at ? 'Parent prévenu' : '' %><%= s.justified ? ' · justifié' : '' %></small></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <label class="check" style="margin-top:1rem"><input type="checkbox" name="notify" value="1" checked> Prévenir les parents des élèves absents ou en retard</label>
+  <div style="margin-top:1rem"><button class="btn primary lg">Enregistrer l'appel</button></div>
+</form>
+<% } %>
+<%- include('../../partials/bottom') %>

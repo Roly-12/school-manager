@@ -1,0 +1,22 @@
+<%- include('../../partials/top') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn" href="<%= c.id ? '/classes/' + c.id : '/classes' %>">← Retour</a></div>
+<form method="post" action="/classes<%= c.id ? '/' + c.id : '' %>" class="card">
+  <%- include('../../partials/csrf') %>
+  <div class="row">
+    <div class="field"><label>Nom de la classe *</label><input name="name" value="<%= c.name || '' %>" required placeholder="CP1, CM2 A, 6e B..."></div>
+    <div class="field"><label>Niveau / cycle</label><input name="level" value="<%= c.level || '' %>" list="levels"><datalist id="levels"><option>Maternelle</option><option>Primaire</option><option>Collège</option><option>Lycée</option></datalist></div>
+    <div class="field"><label>Capacité (places)</label><input name="capacity" inputmode="numeric" value="<%= c.capacity || '' %>"></div>
+    <div class="field"><label>Professeur titulaire</label><select name="head_teacher_id"><option value="">—</option><% teachers.forEach((t) => { %><option value="<%= t.id %>" <%= c.head_teacher_id === t.id ? 'selected' : '' %>><%= t.last_name %> <%= t.first_name %></option><% }) %></select></div>
+  </div>
+  <fieldset><legend>Frais de scolarité (FCFA)</legend>
+    <div class="row">
+      <div class="field"><label>Frais d'inscription</label><input name="enrollment_fee" inputmode="numeric" value="<%= c.enrollment_fee ?? '' %>"></div>
+      <div class="field"><label>Mensualité</label><input name="monthly_fee" inputmode="numeric" value="<%= c.monthly_fee ?? '' %>"><small><%= year.months_count %> mensualités à partir de <%= fmt.monthLabel(year.first_month) %>, échéance le <%= year.due_day %> du mois</small></div>
+      <div class="field"><label>Autres frais</label><input name="other_fee" inputmode="numeric" value="<%= c.other_fee ?? '' %>"></div>
+      <div class="field"><label>Libellé autres frais</label><input name="other_fee_label" value="<%= c.other_fee_label || '' %>" placeholder="Tenue, fournitures, APE..."></div>
+    </div>
+    <% if (c.id) { %><p class="muted">Modifier les frais met à jour le solde de tous les élèves de la classe.</p><% } %>
+  </fieldset>
+  <button class="btn primary">Enregistrer</button>
+</form>
+<%- include('../../partials/bottom') %>

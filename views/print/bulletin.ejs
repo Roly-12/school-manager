@@ -1,0 +1,49 @@
+<%- include('../partials/print-top') %>
+<% const appreciation = (v) => v == null ? '' : v >= 16 ? 'Très bien' : v >= 14 ? 'Bien' : v >= 12 ? 'Assez bien' : v >= 10 ? 'Passable' : v >= 8 ? 'Insuffisant' : 'Faible'; %>
+<% rows.forEach((r, idx) => { %>
+<div class="doc">
+  <%- include('../partials/letterhead') %>
+  <h2 class="doc-title">Bulletin de notes — <%= t === 1 ? '1er' : t + 'e' %> trimestre</h2>
+  <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
+    <dl class="info">
+      <dt>Élève</dt><dd><strong><%= r.last_name %> <%= r.first_name %></strong></dd>
+      <dt>Matricule</dt><dd><%= r.matricule %></dd>
+      <dt>Né(e) le</dt><dd><%= fmt.date(r.birth_date) || '—' %></dd>
+    </dl>
+    <dl class="info">
+      <dt>Classe</dt><dd><%= c.name %></dd>
+      <dt>Effectif</dt><dd><%= results.rows.length %></dd>
+      <dt>Titulaire</dt><dd><%= head ? head.first_name + ' ' + head.last_name : '—' %></dd>
+    </dl>
+  </div>
+  <table class="bulletin">
+    <thead><tr><th>Matière</th><th class="num">Moy./20</th><th class="num">Coef.</th><th class="num">Points</th><th class="num">Moy. classe</th><th class="num">Min / Max</th><th>Appréciation</th><th>Enseignant</th></tr></thead>
+    <tbody>
+    <% results.subjects.forEach((s) => { const v = r.subjects[s.id]; const st = results.subjectStats[s.id]; %>
+      <tr><td><%= s.name %></td><td class="num"><strong><%= v ?? '—' %></strong></td><td class="num"><%= s.coefficient %></td><td class="num"><%= v != null ? fmt.round2(v * s.coefficient) : '—' %></td>
+        <td class="num"><%= st ? st.avg : '—' %></td><td class="num"><%= st ? st.min + ' / ' + st.max : '—' %></td><td><%= appreciation(v) %></td><td><small><%= s.t_last ? s.t_first.charAt(0) + '. ' + s.t_last : '' %></small></td></tr>
+    <% }) %>
+    </tbody>
+    <tfoot><tr><td>Total</td><td></td><td class="num"><%= r.totalCoef %></td><td class="num"><%= r.totalPoints %></td><td colspan="4"></td></tr></tfoot>
+  </table>
+  <div class="grid g2" style="margin-top:1rem">
+    <dl class="info">
+      <dt>Moyenne générale</dt><dd><strong style="font-size:1.2em"><%= r.average ?? '—' %> / 20</strong></dd>
+      <dt>Rang</dt><dd><strong><%= rankLabel(r.rank, r.gender) || '—' %></strong> sur <%= results.ranked.length %></dd>
+      <dt>Moyenne de la classe</dt><dd><%= results.stats.classAverage ?? '—' %> (max <%= results.stats.best ?? '—' %>, min <%= results.stats.worst ?? '—' %>)</dd>
+      <% if (t > 1) { %><dt>Trimestres</dt><dd><%= r.termAvgs.map((v, i) => 'T' + (i + 1) + ' : ' + (v ?? '—')).join(' · ') %></dd><% } %>
+      <% if (r.annual != null) { %><dt>Moyenne annuelle</dt><dd><strong><%= r.annual %> / 20</strong></dd><% } %>
+    </dl>
+    <dl class="info">
+      <dt>Mention</dt><dd><strong><%= mention(r.average) %></strong></dd>
+      <dt>Absences</dt><dd><%= r.absences.abs || 0 %> (dont <%= r.absences.just || 0 %> justifiée(s))</dd>
+      <dt>Retards</dt><dd><%= r.absences.late || 0 %></dd>
+      <dt>Conduite</dt><dd>..............................</dd>
+    </dl>
+  </div>
+  <div class="sign"><div>Le professeur titulaire</div><div>Le directeur<br><small><%= school.director_name || '' %></small></div></div>
+  <div style="margin-top:1rem;font-size:12px">Signature du parent : ..............................</div>
+</div>
+<% if (idx < rows.length - 1) { %><div class="page-break"></div><% } %>
+<% }) %>
+<%- include('../partials/print-bottom') %>

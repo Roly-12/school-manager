@@ -1,0 +1,26 @@
+<%- include('../../partials/top') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn" href="/enseignants">← Retour</a></div>
+<form method="post" action="/enseignants<%= t.id ? '/' + t.id : '' %>" class="card">
+  <%- include('../../partials/csrf') %>
+  <div class="row">
+    <div class="field"><label>Nom *</label><input name="last_name" value="<%= t.last_name || '' %>" required></div>
+    <div class="field"><label>Prénom *</label><input name="first_name" value="<%= t.first_name || '' %>" required></div>
+    <div class="field"><label>Sexe</label><select name="gender"><option value="">—</option><option value="F" <%= t.gender === 'F' ? 'selected' : '' %>>F</option><option value="M" <%= t.gender === 'M' ? 'selected' : '' %>>M</option></select></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Téléphone</label><input name="phone" value="<%= t.phone || '' %>"></div>
+    <div class="field"><label>E-mail</label><input name="email" type="email" value="<%= t.email || '' %>"></div>
+    <div class="field"><label>Spécialité</label><input name="specialty" value="<%= t.specialty || '' %>"></div>
+    <div class="field"><label>Date d'embauche</label><input type="date" name="hired_at" value="<%= t.hired_at || '' %>"></div>
+  </div>
+  <% if (t.id) { %><div class="field" style="max-width:220px"><label>Statut</label><select name="active"><option value="1">Actif</option><option value="0" <%= t.active === 0 ? 'selected' : '' %>>Inactif (parti)</option></select></div><% } %>
+  <fieldset><legend>Accès à Kelasi (facultatif)</legend>
+    <p class="muted">Permet à l'enseignant de faire l'appel et de saisir les notes de ses matières depuis son téléphone.</p>
+    <div class="row">
+      <div class="field"><label>Identifiant (e-mail ou téléphone)</label><input name="login" placeholder="Téléphone par défaut"></div>
+      <div class="field"><label><%= t.id ? 'Nouveau mot de passe' : 'Mot de passe' %> (8 caractères min.)</label><input type="password" name="password" minlength="8" autocomplete="new-password"></div>
+    </div>
+  </fieldset>
+  <button class="btn primary">Enregistrer</button>
+</form>
+<%- include('../../partials/bottom') %>

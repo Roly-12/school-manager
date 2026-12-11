@@ -1,0 +1,31 @@
+<%- include('../../partials/top') %>
+<div class="page-head"><div><h1>Suivi des absences</h1><div class="muted">Du <%= fmt.date(from) %> au <%= fmt.date(to) %> · <%= list.filter((a) => a.status === 'absent').length %> absence(s), <%= list.filter((a) => a.status === 'retard').length %> retard(s)</div></div></div>
+<form class="card filters" method="get">
+  <div class="field"><label>Du</label><input type="date" name="du" value="<%= from %>"></div>
+  <div class="field"><label>Au</label><input type="date" name="au" value="<%= to %>"></div>
+  <div class="field"><label>Classe</label><select name="classe"><option value="">Toutes</option><% classes.forEach((c) => { %><option value="<%= c.id %>" <%= String(query.classe) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+  <div class="field"><label>Justification</label><select name="justifie"><option value="">Toutes</option><option value="0" <%= query.justifie === '0' ? 'selected' : '' %>>Non justifiées</option></select></div>
+  <button class="btn primary">Filtrer</button>
+</form>
+<% if (top.length) { %>
+<div class="card"><h2>Élèves les plus absents</h2><table><tbody>
+  <% top.forEach((t) => { %><tr><td><a href="/eleves/<%= t.student_id %>"><%= t.name %></a></td><td><%= t.class_name %></td><td class="num"><%= t.count %> absence(s)</td><td class="num"><%= t.unjustified %> non justifiée(s)</td></tr><% }) %>
+</tbody></table></div>
+<% } %>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Élève</th><th>Classe</th><th>Type</th><th>Parent prévenu</th><th>Justificatif</th></tr></thead>
+  <tbody>
+  <% list.forEach((a) => { %>
+    <tr><td><%= fmt.date(a.day) %></td><td><a href="/eleves/<%= a.student_id %>"><%= a.last_name %> <%= a.first_name %></a></td><td><%= a.class_name %></td>
+      <td><span class="badge b-<%= a.status %>"><%= a.status %><%= a.minutes ? ' ' + a.minutes + ' min' : '' %></span></td>
+      <td><%= a.notified_at ? 'Oui' : '—' %></td>
+      <td><form method="post" action="/presences/<%= a.id %>/justifier" class="actions"><%- include('../../partials/csrf') %>
+        <input name="reason" value="<%= a.reason || '' %>" placeholder="Motif (maladie...)" style="max-width:180px">
+        <% if (a.justified) { %><span class="badge b-ok">Justifié</span><button class="btn sm" name="justified" value="0">Annuler</button><button class="btn sm" name="justified" value="1">Modifier</button>
+        <% } else { %><button class="btn sm" name="justified" value="1">Justifier</button><% } %>
+      </form></td></tr>
+  <% }) %>
+  <% if (!list.length) { %><tr><td colspan="6" class="empty">Aucune absence sur la période.</td></tr><% } %>
+  </tbody>
+</table></div></div>
+<%- include('../../partials/bottom') %>

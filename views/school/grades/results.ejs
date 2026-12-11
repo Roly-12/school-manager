@@ -1,0 +1,24 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1>Résultats — <%= c.name %></h1><div class="muted">Trimestre <%= t %> · <%= results.stats.graded %> élève(s) classé(s)</div></div>
+  <div class="actions"><a class="btn primary" href="/bulletins/classe/<%= c.id %>/imprimer?trimestre=<%= t %>">Imprimer tous les bulletins</a><a class="btn" href="/notes/classe/<%= c.id %>?trimestre=<%= t %>">Saisie des notes</a></div>
+</div>
+<div class="tabs"><% [1, 2, 3].forEach((x) => { %><a class="<%= x === t ? 'on' : '' %>" href="?trimestre=<%= x %>">Trimestre <%= x %></a><% }) %></div>
+<div class="kpis">
+  <div class="kpi"><div class="l">Moyenne de la classe</div><div class="v"><%= results.stats.classAverage ?? '—' %></div></div>
+  <div class="kpi ok"><div class="l">Moyenne ≥ 10</div><div class="v"><%= results.stats.passed %>/<%= results.stats.graded %></div><div class="s"><%= results.stats.graded ? Math.round(results.stats.passed / results.stats.graded * 100) : 0 %> % de réussite</div></div>
+  <div class="kpi"><div class="l">Meilleure / plus faible</div><div class="v"><%= results.stats.best ?? '—' %> / <%= results.stats.worst ?? '—' %></div></div>
+</div>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>Rang</th><th>Élève</th><% results.subjects.forEach((s) => { %><th class="num" title="<%= s.name %>"><%= s.name.slice(0, 10) %><br><small>coef <%= s.coefficient %></small></th><% }) %><th class="num">Moyenne</th><th>Mention</th><th></th></tr></thead>
+  <tbody>
+  <% [...results.rows].sort((a, b) => (a.rank || 999) - (b.rank || 999)).forEach((r) => { %>
+    <tr><td><strong><%= rankLabel(r.rank, r.gender) || '—' %></strong></td><td><%= r.last_name %> <%= r.first_name %></td>
+      <% results.subjects.forEach((s) => { const v = r.subjects[s.id]; %><td class="num" style="<%= v != null && v < 10 ? 'color:var(--bad)' : '' %>"><%= v ?? '—' %></td><% }) %>
+      <td class="num"><strong><%= r.average ?? '—' %></strong></td><td><small><%= r.mention %></small></td>
+      <td><a class="btn sm" href="/bulletins/classe/<%= c.id %>/imprimer?trimestre=<%= t %>&inscription=<%= r.enrollment_id %>">Bulletin</a></td></tr>
+  <% }) %>
+  </tbody>
+  <tfoot><tr><td></td><td>Moyenne de classe</td><% results.subjects.forEach((s) => { const st = results.subjectStats[s.id]; %><td class="num"><%= st ? st.avg : '—' %></td><% }) %><td class="num"><%= results.stats.classAverage ?? '—' %></td><td colspan="2"></td></tr></tfoot>
+</table></div></div>
+<%- include('../../partials/bottom') %>

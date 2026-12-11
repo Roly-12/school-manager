@@ -1,0 +1,30 @@
+<%- include('../../partials/top') %>
+<div class="page-head"><h1>Absences et retards des enseignants</h1></div>
+<div class="grid g2">
+  <form method="post" class="card"><%- include('../../partials/csrf') %>
+    <h2>Enregistrer</h2>
+    <div class="row">
+      <div class="field"><label>Enseignant</label><select name="teacher_id" required><% teachers.forEach((t) => { %><option value="<%= t.id %>"><%= t.last_name %> <%= t.first_name %></option><% }) %></select></div>
+      <div class="field"><label>Date</label><input type="date" name="day" value="<%= fmt.today() %>" required></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Type</label><select name="status"><option value="absent">Absence</option><option value="retard">Retard</option></select></div>
+      <div class="field"><label>Retard (min)</label><input name="minutes" inputmode="numeric"></div>
+      <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="justified" value="1"> Justifié</label></div>
+    </div>
+    <div class="field"><label>Motif</label><input name="reason"></div>
+    <button class="btn primary">Enregistrer</button>
+  </form>
+  <div class="card"><h2>Récapitulatif</h2><table>
+    <thead><tr><th>Enseignant</th><th class="num">Absences</th><th class="num">Non justifiées</th><th class="num">Retards</th></tr></thead>
+    <tbody><% summary.forEach((s) => { %><tr><td><%= s.last_name %> <%= s.first_name %></td><td class="num"><%= s.absences %></td><td class="num"><%= s.unjustified %></td><td class="num"><%= s.retards %></td></tr><% }) %>
+    <% if (!summary.length) { %><tr><td colspan="4" class="empty">Aucune absence enregistrée.</td></tr><% } %></tbody>
+  </table></div>
+</div>
+<div class="card"><h2>Historique</h2><div class="table-wrap"><table>
+  <tbody>
+  <% list.forEach((a) => { %><tr><td><%= fmt.date(a.day) %></td><td><%= a.last_name %> <%= a.first_name %></td><td><span class="badge b-<%= a.status %>"><%= a.status %><%= a.minutes ? ' ' + a.minutes + ' min' : '' %></span></td><td><%= a.justified ? 'Justifié' : 'Non justifié' %><%= a.reason ? ' — ' + a.reason : '' %></td>
+    <td><form method="post" class="inline"><%- include('../../partials/csrf') %><input type="hidden" name="delete_id" value="<%= a.id %>"><button class="btn sm danger" data-confirm="Supprimer ?">Supprimer</button></form></td></tr><% }) %>
+  </tbody>
+</table></div></div>
+<%- include('../../partials/bottom') %>

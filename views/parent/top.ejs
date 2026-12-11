@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<body>
+<header class="public-top">
+  <a class="brand" href="/parent"><span>K</span> Espace parents</a>
+  <div class="actions"><span class="muted"><%= guardian.name %></span>
+    <form method="post" action="/parent/deconnexion" class="inline"><%- include('../partials/csrf') %><button class="btn sm">Déconnexion</button></form></div>
+</header>
+<main class="public">
+<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>

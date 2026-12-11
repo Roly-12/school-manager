@@ -1,0 +1,33 @@
+<%- include('../../partials/top') %>
+<div class="page-head">
+  <div><h1><%= ev.title %></h1><div class="muted"><%= ev.class_name %> · <%= ev.subject_name %> · <%= KIND_LABELS[ev.kind] %> · trimestre <%= ev.term %> · noté sur <%= ev.max_score %></div></div>
+  <a class="btn" href="/notes/classe/<%= ev.class_id %>?trimestre=<%= ev.term %>">← Évaluations</a>
+</div>
+<% if (stats) { %>
+<div class="kpis">
+  <div class="kpi"><div class="l">Moyenne</div><div class="v"><%= stats.avg %></div></div>
+  <div class="kpi"><div class="l">Plus haute / plus basse</div><div class="v"><%= stats.max %> / <%= stats.min %></div></div>
+  <div class="kpi"><div class="l">Moyenne atteinte</div><div class="v"><%= stats.above %>/<%= students.filter((s) => s.score != null).length %></div></div>
+</div>
+<% } %>
+<form method="post" class="card"><%- include('../../partials/csrf') %>
+  <div class="row">
+    <div class="field"><label>Intitulé</label><input name="title" value="<%= ev.title %>" <%= editable ? '' : 'disabled' %>></div>
+    <div class="field"><label>Date</label><input type="date" name="held_on" value="<%= ev.held_on || '' %>" <%= editable ? '' : 'disabled' %>></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Élève</th><th>Note / <%= ev.max_score %></th><th>Absent</th></tr></thead>
+    <tbody>
+    <% students.forEach((s, i) => { %>
+      <tr><td><%= i + 1 %></td><td><%= s.last_name %> <%= s.first_name %></td>
+        <td><input class="grade-input" name="score_<%= s.enrollment_id %>" value="<%= s.score ?? '' %>" inputmode="decimal" <%= editable ? '' : 'disabled' %>></td>
+        <td><input type="checkbox" name="absent_<%= s.enrollment_id %>" value="1" <%= s.absent ? 'checked' : '' %> <%= editable ? '' : 'disabled' %>></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% if (editable) { %>
+    <div class="actions" style="margin-top:1rem"><button class="btn primary">Enregistrer les notes</button>
+      <button class="btn danger" name="action" value="supprimer" data-confirm="Supprimer cette évaluation et toutes ses notes ?">Supprimer l'évaluation</button></div>
+  <% } else { %><p class="muted">Lecture seule : seul l'enseignant de la matière ou la direction peut modifier ces notes.</p><% } %>
+</form>
+<%- include('../../partials/bottom') %>

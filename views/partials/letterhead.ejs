@@ -1,0 +1,13 @@
+<div class="letterhead">
+  <div>
+    <h1><%= school.name %></h1>
+    <div class="muted"><%= [school.address, school.city].filter(Boolean).join(', ') %></div>
+    <div class="muted"><%= school.phone ? 'Tél. ' + fmt.phoneDisplay(school.phone) : '' %><%= school.email ? ' · ' + school.email : '' %></div>
+    <% if (school.motto) { %><div><em><%= school.motto %></em></div><% } %>
+  </div>
+  <div style="text-align:right">
+    <div><strong>République du Congo</strong></div>
+    <div class="muted">Unité · Travail · Progrès</div>
+    <div class="muted">Année scolaire <%= (typeof docYear !== 'undefined' && docYear) || (year && year.label) %></div>
+  </div>
+</div>

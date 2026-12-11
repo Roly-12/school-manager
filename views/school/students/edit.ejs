@@ -1,0 +1,9 @@
+<%- include('../../partials/top') %>
+<div class="page-head"><h1>Modifier le dossier</h1><a class="btn" href="/eleves/<%= s.id %>">← Retour</a></div>
+<form method="post" action="/eleves/<%= s.id %>" class="card">
+  <%- include('../../partials/csrf') %>
+  <p class="muted">Matricule : <strong><%= s.matricule %></strong></p>
+  <%- include('_fields') %>
+  <button class="btn primary">Enregistrer</button>
+</form>
+<%- include('../../partials/bottom') %>

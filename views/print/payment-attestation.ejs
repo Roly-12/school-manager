@@ -1,0 +1,22 @@
+<%- include('../partials/print-top') %>
+<% const docYear = e.year_label; %>
+<div class="doc">
+  <%- include('../partials/letterhead', { docYear }) %>
+  <h2 class="doc-title">Attestation de paiement</h2>
+  <p>La direction de <strong><%= school.name %></strong> atteste que les frais de scolarité de l'élève <strong><%= e.last_name.toUpperCase() %> <%= e.first_name %></strong>
+    (matricule <%= e.matricule %>), classe de <strong><%= e.class_name %></strong>, année scolaire <%= e.year_label %>, ont été réglés comme suit :</p>
+  <table>
+    <thead><tr><th>Date</th><th>Reçu N°</th><th>Mode</th><th class="num">Montant</th></tr></thead>
+    <tbody><% payments.forEach((p) => { %><tr><td><%= fmt.date(p.paid_at) %></td><td><%= p.receipt_no %></td><td><%= fmt.METHODS[p.method] %></td><td class="num"><%= fmt.money(p.amount) %></td></tr><% }) %></tbody>
+    <tfoot><tr><td colspan="3">Total versé</td><td class="num"><%= fmt.money(acc.paid) %></td></tr></tfoot>
+  </table>
+  <dl class="info" style="margin-top:1rem">
+    <dt>Montant total de l'année</dt><dd><%= fmt.money(acc.total) %></dd>
+    <dt>Total versé</dt><dd><strong><%= fmt.money(acc.paid) %></strong> (<%= fmt.words(acc.paid) %> francs CFA)</dd>
+    <dt>Reste à payer</dt><dd><strong><%= fmt.money(acc.balance) %></strong></dd>
+    <dt>Situation</dt><dd><%= acc.balance === 0 ? "Scolarité de l'année entièrement réglée" : acc.overdue ? 'En retard de ' + fmt.money(acc.overdue) : 'À jour des échéances' %></dd>
+  </dl>
+  <p style="text-align:right;margin-top:2rem">Fait à <%= school.city || '..........' %>, le <%= fmt.dateLong(fmt.today()) %></p>
+  <div class="sign"><div>Le comptable</div><div>Le Directeur<br><br><br><%= school.director_name || '' %></div></div>
+</div>
+<%- include('../partials/print-bottom') %>

@@ -1,0 +1,36 @@
+<%- include('../partials/top') %>
+<div class="page-head"><h1>Abonnement</h1></div>
+<div class="kpis">
+  <div class="kpi <%= sub.status === 'expire' || sub.status === 'suspendu' ? 'bad' : 'ok' %>"><div class="l">Statut</div><div class="v"><span class="badge b-<%= sub.status %>" style="font-size:1rem"><%= { essai: "Période d'essai", actif: 'Actif', expire: 'Expiré', suspendu: 'Suspendu' }[sub.status] %></span></div>
+    <div class="s"><%= sub.status === 'expire' ? 'Depuis le ' : "Jusqu'au " %><%= fmt.date(school.subscription_ends_at) %><%= sub.daysLeft >= 0 ? ' (' + sub.daysLeft + ' j)' : '' %></div></div>
+  <div class="kpi"><div class="l">Formule</div><div class="v"><%= sub.plan.name %></div><div class="s"><%= fmt.money(sub.plan.price) %> / mois</div></div>
+  <div class="kpi"><div class="l">Élèves inscrits</div><div class="v"><%= students %></div><div class="s">limite : <%= sub.plan.maxStudents === Infinity ? 'illimité' : sub.plan.maxStudents %></div></div>
+  <div class="kpi"><div class="l">SMS envoyés ce mois</div><div class="v"><%= smsMonth %></div></div>
+</div>
+<div class="card">
+  <h2>Renouveler ou changer de formule</h2>
+  <ol>
+    <li>Choisissez votre formule et la durée (paiement annuel : <strong>2 mois offerts</strong>).</li>
+    <li>Envoyez le montant par Mobile Money : <strong>MTN MoMo <%= payNumbers.mtn %></strong> ou <strong>Airtel Money <%= payNumbers.airtel %></strong>, en indiquant « <%= school.slug %> » en motif.</li>
+    <li>Envoyez-nous la référence de transaction : votre abonnement est prolongé dans la journée.</li>
+  </ol>
+  <div class="grid g3" style="margin-top:1rem">
+  <% Object.entries(PLANS).forEach(([k, p]) => { %>
+    <div class="feature <%= school.plan === k ? '' : '' %>" style="<%= school.plan === k ? 'border-color:var(--brand)' : '' %>">
+      <h3><%= p.name %> <%= school.plan === k ? '(actuelle)' : '' %></h3>
+      <p><%= p.description %></p>
+      <table><tbody>
+        <tr><td>1 mois</td><td class="num"><%= fmt.money(plans.priceFor(k, 1)) %></td></tr>
+        <tr><td>3 mois</td><td class="num"><%= fmt.money(plans.priceFor(k, 3)) %></td></tr>
+        <tr><td>12 mois</td><td class="num"><strong><%= fmt.money(plans.priceFor(k, 12)) %></strong></td></tr>
+      </tbody></table>
+    </div>
+  <% }) %>
+  </div>
+</div>
+<div class="card"><h2>Historique des paiements d'abonnement</h2><table>
+  <thead><tr><th>Date</th><th>Formule</th><th class="num">Durée</th><th class="num">Montant</th><th>Référence</th><th>Valable jusqu'au</th></tr></thead>
+  <tbody><% history.forEach((h) => { %><tr><td><%= fmt.date(h.paid_at) %></td><td><%= plans.plan(h.plan).name %></td><td class="num"><%= h.months %> mois</td><td class="num"><%= fmt.money(h.amount) %></td><td><%= h.reference || '' %></td><td><%= fmt.date(h.new_end) %></td></tr><% }) %>
+  <% if (!history.length) { %><tr><td colspan="6" class="empty">Aucun paiement pour l'instant.</td></tr><% } %></tbody>
+</table></div>
+<%- include('../partials/bottom') %>

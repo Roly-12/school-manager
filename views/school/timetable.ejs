@@ -1,0 +1,37 @@
+<%- include('../partials/top') %>
+<div class="page-head"><div><h1>Emplois du temps</h1><div class="muted"><%= target ? (mode === 'classe' ? 'Classe ' + target.name : target.first_name + ' ' + target.last_name) : 'Choisissez une classe ou un enseignant' %></div></div>
+  <% if (target) { %><button class="btn no-print" onclick="window.print()">Imprimer</button><% } %></div>
+<form class="card filters no-print" method="get">
+  <div class="field"><label>Classe</label><select name="classe" onchange="this.form.enseignant.value='';this.form.submit()"><option value="">—</option><% classes.forEach((c) => { %><option value="<%= c.id %>" <%= mode === 'classe' && target.id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+  <div class="field"><label>Enseignant</label><select name="enseignant" onchange="this.form.classe.value='';this.form.submit()"><option value="">—</option><% teachers.forEach((t) => { %><option value="<%= t.id %>" <%= mode === 'enseignant' && target && target.id === t.id ? 'selected' : '' %>><%= t.last_name %> <%= t.first_name %></option><% }) %></select></div>
+</form>
+<% if (target) { %>
+<div class="card">
+  <div class="tt">
+    <% for (let d = 1; d <= 6; d++) { const daySlots = slots.filter((s) => s.day === d); if (d === 6 && !daySlots.length) continue; %>
+      <div class="day"><h3><%= fmt.DAYS[d] %></h3>
+        <% daySlots.forEach((s) => { %>
+          <div class="slot"><strong><%= s.start_time %>–<%= s.end_time %></strong><br><%= s.subject || '—' %><br>
+            <small><%= mode === 'classe' ? (s.t_last ? s.t_first + ' ' + s.t_last : '') : s.class_name %><%= s.room ? ' · ' + s.room : '' %></small>
+            <% if (mode === 'classe' && can()) { %><form method="post" action="/emploi-du-temps" class="no-print"><%- include('../partials/csrf') %><input type="hidden" name="class_id" value="<%= target.id %>"><input type="hidden" name="delete_id" value="<%= s.id %>"><button class="btn link" style="font-size:.75rem;color:var(--bad)" data-confirm="Retirer ce créneau ?">retirer</button></form><% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+  <% if (!slots.length) { %><p class="empty">Aucun cours planifié.</p><% } %>
+</div>
+<% if (mode === 'classe' && can()) { %>
+<form method="post" action="/emploi-du-temps" class="card filters no-print"><%- include('../partials/csrf') %>
+  <input type="hidden" name="class_id" value="<%= target.id %>">
+  <div class="field"><label>Jour</label><select name="day"><% for (let d = 1; d <= 6; d++) { %><option value="<%= d %>"><%= fmt.DAYS[d] %></option><% } %></select></div>
+  <div class="field" style="max-width:130px"><label>Début</label><input type="time" name="start_time" value="07:30" required></div>
+  <div class="field" style="max-width:130px"><label>Fin</label><input type="time" name="end_time" value="09:30" required></div>
+  <div class="field"><label>Matière</label><select name="subject_id" required><% subjects.forEach((s) => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %></select></div>
+  <div class="field"><label>Salle</label><input name="room"></div>
+  <button class="btn primary">Ajouter le cours</button>
+</form>
+<% if (!subjects.length) { %><p class="muted">Ajoutez d'abord des matières à la classe : <a href="/classes/<%= target.id %>#matieres">matières</a>.</p><% } %>
+<% } %>
+<% } %>
+<%- include('../partials/bottom') %>

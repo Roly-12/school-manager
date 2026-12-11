@@ -1,0 +1,15 @@
+<div class="row">
+  <div class="field"><label>Nom *</label><input name="last_name" value="<%= s.last_name || '' %>" required></div>
+  <div class="field"><label>Prénom(s) *</label><input name="first_name" value="<%= s.first_name || '' %>" required></div>
+  <div class="field"><label>Sexe</label><select name="gender"><option value="">—</option><option value="F" <%= s.gender === 'F' ? 'selected' : '' %>>Fille</option><option value="M" <%= s.gender === 'M' ? 'selected' : '' %>>Garçon</option></select></div>
+</div>
+<div class="row">
+  <div class="field"><label>Date de naissance</label><input type="date" name="birth_date" value="<%= s.birth_date || '' %>"></div>
+  <div class="field"><label>Lieu de naissance</label><input name="birth_place" value="<%= s.birth_place || '' %>"></div>
+  <div class="field"><label>Quartier / adresse</label><input name="address" value="<%= s.address || '' %>"></div>
+</div>
+<div class="row">
+  <div class="field"><label>École précédente</label><input name="previous_school" value="<%= s.previous_school || '' %>"></div>
+  <div class="field"><label>Informations médicales</label><input name="medical_notes" value="<%= s.medical_notes || '' %>" placeholder="Allergies, traitements..."></div>
+</div>
+<div class="field"><label>Observations</label><textarea name="notes" rows="2"><%= s.notes || '' %></textarea></div>
