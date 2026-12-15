@@ -1,0 +1,64 @@
+<% if (school) { %><%- include('../partials/top') %><% } else { %><%- include('../partials/admin-top') %><% } %>
+<div class="page-head"><h1>Sécurité du compte</h1></div>
+<% if (forced) { %><div class="banner bad">Compte super-administrateur : activez la double authentification ci-dessous pour accéder à la plateforme.</div><% } %>
+<% if (demo && user.role !== 'superadmin') { %><div class="flash">Site de démonstration : les réglages de sécurité sont en lecture seule.</div><% } %>
+
+<% if (recoveryCodes) { %>
+<div class="card recovery">
+  <h2><%- icon('lock') %> Vos codes de secours</h2>
+  <p>Chaque code permet <strong>une seule</strong> connexion si vous perdez votre téléphone. Notez-les sur papier et rangez-les en lieu sûr : <strong>ils ne seront plus affichés</strong>.</p>
+  <ul class="codes"><% recoveryCodes.forEach((c) => { %><li><code><%= c %></code></li><% }) %></ul>
+  <button type="button" class="btn no-print" data-print><%- icon('printer') %> Imprimer</button>
+</div>
+<% } %>
+
+<div class="grid g2 sec-grid">
+<div class="card">
+  <h2><%- icon('shield') %> Double authentification</h2>
+  <% if (u.totp_enabled) { %>
+    <p><span class="badge b-actif">Activée</span> À chaque connexion, un code à 6 chiffres de votre application est demandé en plus du mot de passe. Même si votre mot de passe est volé, personne ne peut entrer sans votre téléphone.</p>
+    <p class="muted">Codes de secours restants : <strong><%= recoveryLeft %></strong> / 8</p>
+    <form method="post" action="/securite/2fa/codes" class="stack"><%- include('../partials/csrf') %>
+      <div class="field"><label>Mot de passe</label><input type="password" name="password" required autocomplete="current-password"></div>
+      <button class="btn">Créer de nouveaux codes de secours</button>
+    </form>
+    <% if (u.role !== 'superadmin') { %>
+    <details class="mt"><summary>Désactiver la double authentification</summary>
+      <form method="post" action="/securite/2fa/desactiver" class="stack" data-confirm="Désactiver la double authentification ? Votre compte sera moins protégé."><%- include('../partials/csrf') %>
+        <div class="field"><label>Mot de passe</label><input type="password" name="password" required autocomplete="current-password"></div>
+        <div class="field"><label>Code de l'application</label><input name="code" required inputmode="numeric" autocomplete="one-time-code"></div>
+        <button class="btn danger">Désactiver</button>
+      </form>
+    </details>
+    <% } %>
+  <% } else { %>
+    <p><span class="badge b-expire">Désactivée</span> <% if (user.role === 'directeur' || user.role === 'comptable') { %><strong>Fortement recommandée</strong> pour votre rôle : vous avez accès à l'argent de l'école.<% } else { %>Recommandée.<% } %></p>
+    <ol class="steps-list">
+      <li>Installez <strong>Google Authenticator</strong> ou <strong>Microsoft Authenticator</strong> (gratuits, App Store / Play Store).</li>
+      <li>Dans l'application, touchez « + » puis scannez ce QR code<span class="muted"> (sur le même téléphone : « Saisir une clé » et recopiez la clé)</span>.</li>
+      <li>Saisissez le code à 6 chiffres affiché pour confirmer.</li>
+    </ol>
+    <div class="totp-setup">
+      <div class="qr"><%- setup.qr %></div>
+      <div><small class="muted">Clé</small><br><code class="secret"><%= setup.secret %></code></div>
+    </div>
+    <form method="post" action="/securite/2fa/activer" class="stack"><%- include('../partials/csrf') %>
+      <div class="field"><label>Code affiché dans l'application</label><input name="code" required inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>
+      <button class="btn primary"><%- icon('check') %> Activer</button>
+    </form>
+  <% } %>
+</div>
+
+<div class="card">
+  <h2><%- icon('phone') %> Téléphone de récupération</h2>
+  <p>En cas d'oubli du mot de passe, un code est envoyé par SMS à ce numéro.</p>
+  <p>Numéro actuel : <strong><%= u.phone ? fmt.phoneDisplay(u.phone) : 'aucun' %></strong></p>
+  <form method="post" action="/securite/telephone" class="stack"><%- include('../partials/csrf') %>
+    <div class="field"><label>Numéro de téléphone</label><input name="phone" value="<%= u.phone ? fmt.phoneDisplay(u.phone) : '' %>" placeholder="06 123 45 67" inputmode="tel"></div>
+    <div class="field"><label>Mot de passe (confirmation)</label><input type="password" name="password" required autocomplete="current-password"></div>
+    <button class="btn">Enregistrer</button>
+  </form>
+  <% if (school) { %><p class="mt"><a href="/compte">Changer mon mot de passe →</a></p><% } %>
+</div>
+</div>
+<% if (school) { %><%- include('../partials/bottom') %><% } else { %><%- include('../partials/admin-bottom') %><% } %>

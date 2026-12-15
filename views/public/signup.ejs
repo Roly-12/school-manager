@@ -2,7 +2,7 @@
 <h1>Créer mon école</h1>
 <p class="sub">30 jours d'essai gratuit, sans engagement. Prêt en 2 minutes.</p>
 <% if (error) { %><div class="flash error"><%= error %></div><% } %>
-<form method="post">
+<form method="post"><%- include('../partials/csrf') %>
   <div class="field"><label>Nom de l'école</label><div class="input-ic"><%- icon('school') %><input name="name" value="<%= v.name || '' %>" required placeholder="Complexe scolaire Les Palmiers"></div></div>
   <div class="row">
     <div class="field"><label>Ville</label><input name="city" value="<%= v.city || '' %>" placeholder="Brazzaville"></div>

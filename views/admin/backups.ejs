@@ -1,0 +1,20 @@
+<%- include('../partials/admin-top') %>
+<div class="page-head"><h1>Sauvegardes</h1>
+  <form method="post" class="inline"><%- include('../partials/csrf') %><button class="btn primary"><%- icon('plus') %> Sauvegarder maintenant</button></form></div>
+<div class="card">
+  <p>Une sauvegarde complète est faite <strong>automatiquement chaque jour</strong> ; les <%= Number(process.env.BACKUP_KEEP) || 14 %> dernières sont conservées sur le serveur.</p>
+  <p>Base de données : <code><%= dbPath %></code></p>
+  <% if (remote) { %>
+    <div class="flash success">Stockage externe configuré : chaque sauvegarde est aussi envoyée hors du serveur.</div>
+  <% } else { %>
+    <div class="flash error">Aucun stockage externe configuré : si le serveur est perdu, les sauvegardes le sont aussi. Configurez les variables BACKUP_S3_… (voir le README) ou téléchargez régulièrement une copie.</div>
+  <% } %>
+</div>
+<div class="card"><h2>Copies disponibles</h2>
+  <% if (!list.length) { %><p class="muted">Aucune sauvegarde pour le moment.</p><% } else { %>
+  <div class="table-wrap"><table><thead><tr><th>Fichier</th><th>Date</th><th class="num">Taille</th><th></th></tr></thead><tbody>
+    <% list.forEach((b) => { %><tr><td><code><%= b.name %></code></td><td><%= fmt.date(b.at) %> <%= b.at.slice(11, 16) %> UTC</td><td class="num"><%= (b.size / 1048576).toFixed(2) %> Mo</td>
+      <td><a class="btn sm" href="/admin/sauvegardes/<%= b.name %>"><%- icon('arrowRight') %> Télécharger</a></td></tr><% }) %>
+  </tbody></table></div><% } %>
+</div>
+<%- include('../partials/admin-bottom') %>

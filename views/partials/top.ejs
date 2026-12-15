@@ -1,6 +1,6 @@
 <%- include('head') %>
 <body>
-<div class="side-backdrop" onclick="document.getElementById('side').classList.remove('open')"></div>
+<div class="side-backdrop" data-menu-close></div>
 <%
   const nav = [
     { sec: 'Accueil' },
@@ -45,13 +45,14 @@
     </nav>
   </aside>
   <div class="main">
+    <% if (demoMode) { %><div class="demo-banner no-print">Site de démonstration : données fictives, aucun SMS n'est réellement envoyé.</div><% } %>
     <% if (sub && (sub.status === 'expire' || sub.status === 'suspendu')) { %>
       <div class="banner bad">Abonnement <%= sub.status === 'expire' ? 'expiré' : 'suspendu' %> : consultation seule. <a href="/abonnement">Renouveler</a></div>
     <% } else if (sub && sub.daysLeft <= 7) { %>
       <div class="banner"><%= sub.status === 'essai' ? "Période d'essai" : 'Abonnement' %> : <%= sub.daysLeft %> jour(s) restant(s). <a href="/abonnement">Voir l'abonnement</a></div>
     <% } %>
     <header class="top">
-      <button class="btn sm menu-btn no-print" onclick="document.getElementById('side').classList.toggle('open')" aria-label="Menu"><%- icon('menu') %></button>
+      <button type="button" class="btn sm menu-btn no-print" data-menu-toggle aria-label="Menu"><%- icon('menu') %></button>
       <div class="top-title"><span class="top-school"><%= school.name %></span><span class="muted top-date"><%= fmt.dateLong(fmt.today()) %></span></div>
       <div class="who">
         <span class="uname"><%= user.name %> · <%= fmt.ROLES[user.role] %></span>

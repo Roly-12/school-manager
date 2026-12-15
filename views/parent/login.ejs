@@ -2,7 +2,7 @@
 <h1>Espace parents</h1>
 <p class="sub">Paiements, notes et absences de vos enfants.</p>
 <% if (error) { %><div class="flash error"><%= error %></div><% } %>
-<form method="post">
+<form method="post"><%- include('../partials/csrf') %>
   <div class="field"><label>Votre numéro de téléphone</label><div class="input-ic"><%- icon('phone') %><input name="phone" value="<%= phone %>" required inputmode="tel" placeholder="06 123 45 67" autocomplete="tel"></div></div>
   <div class="field"><label>Code d'accès</label><div class="input-ic"><%- icon('lock') %><input name="pin" required inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 chiffres"></div>
     <small class="muted">Reçu par SMS ou WhatsApp de la part de l'école. Code perdu ? Demandez-en un nouveau au secrétariat.</small></div>

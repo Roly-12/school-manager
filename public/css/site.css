@@ -270,3 +270,12 @@
   .final .ctas .btn { width: 100%; }
   .plan-pick { grid-template-columns: 1fr; }
 }
+
+/* Connexion : mot de passe oublié et comptes de démonstration */
+.forgot { text-align: right; margin: -.25rem 0 .9rem; font-size: .88rem; }
+.demo-box { background: #fff8e6; border: 1px solid #f4dfa8; border-radius: 12px; padding: .85rem 1rem; margin-bottom: 1.1rem; font-size: .9rem; }
+.demo-box strong { display: flex; align-items: center; gap: .4rem; color: #7a5200; }
+.demo-box p { margin: .35rem 0 .6rem; color: #5c4a1a; }
+.demo-accounts { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.chip { border: 1px solid #e0c675; background: #fff; color: #5c4a1a; border-radius: 999px; padding: .35rem .8rem; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.chip:hover { background: #fdeec4; }

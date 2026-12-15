@@ -6,10 +6,17 @@ const auth = require('../lib/auth');
 const fmt = require('../lib/format');
 const plans = require('../lib/plans');
 const services = require('../lib/services');
+const backup = require('../lib/backup');
 const { act, notFound } = require('./school/util');
 
 const r = express.Router();
 r.use(auth.requireUser('superadmin'));
+// La double authentification est obligatoire pour le super-administrateur.
+r.use((req, res, next) => {
+  if (req.user.totp_enabled) return next();
+  auth.flash(req, 'error', 'Activez la double authentification pour accéder à la plateforme.');
+  res.redirect('/securite');
+});
 
 r.get('/', act((req, res) => {
   const t = fmt.today();
@@ -36,16 +43,18 @@ r.post('/ecoles', act((req, res) => {
   res.redirect(`/admin/ecoles/${schoolId}`);
 }));
 
-r.get('/ecoles/:id', act((req, res) => {
-  const s = q.get('SELECT * FROM schools WHERE id = ?', req.params.id);
+function renderSchool(req, res, id, tempPassword = null) {
+  const s = q.get('SELECT * FROM schools WHERE id = ?', id);
   if (!s) throw notFound();
   const t = fmt.today();
   const history = q.all('SELECT sp.*, u.name AS recorder FROM subscription_payments sp LEFT JOIN users u ON u.id = sp.recorded_by WHERE sp.school_id = ? ORDER BY sp.id DESC', s.id);
-  const users = q.all('SELECT name, login, role, active, last_login_at FROM users WHERE school_id = ? ORDER BY role', s.id);
+  const users = q.all('SELECT id, name, login, role, phone, totp_enabled, active, last_login_at FROM users WHERE school_id = ? ORDER BY role', s.id);
   const students = services.activeCount(s.id, q.get('SELECT id FROM school_years WHERE school_id = ? AND is_current = 1', s.id)?.id ?? -1);
   const sms = q.get("SELECT COUNT(*) AS n FROM messages WHERE school_id = ? AND status = 'envoye' AND substr(created_at,1,7) = ?", s.id, t.slice(0, 7)).n;
-  res.render('admin/school', { title: s.name, s, state: plans.status(s, t), days: plans.daysLeft(s, t), history, users, students, sms, PLANS: plans.PLANS });
-}));
+  res.render('admin/school', { title: s.name, tempPassword, s, state: plans.status(s, t), days: plans.daysLeft(s, t), history, users, students, sms, PLANS: plans.PLANS });
+}
+
+r.get('/ecoles/:id', act((req, res) => renderSchool(req, res, req.params.id)));
 
 r.post('/ecoles/:id/abonnement', act((req, res) => {
   const s = q.get('SELECT * FROM schools WHERE id = ?', req.params.id);
@@ -81,5 +90,36 @@ r.post('/ecoles/:id/statut', act((req, res) => {
   auth.flash(req, 'success', 'Établissement mis à jour.');
   res.redirect(`/admin/ecoles/${s.id}`);
 }));
+
+// Assistance : mot de passe provisoire (affiché une seule fois) et désactivation de la 2FA
+r.post('/ecoles/:id/utilisateurs/:uid/reinitialiser', act((req, res) => {
+  const u = q.get("SELECT * FROM users WHERE id = ? AND school_id = ? AND role <> 'superadmin'", req.params.uid, req.params.id);
+  if (!u) throw notFound();
+  const password = auth.randomCode(4, 'abcdefghjkmnpqrstuvwxyz') + '-' + auth.randomCode(4, 'abcdefghjkmnpqrstuvwxyz') + '-' + auth.randomCode(4, '23456789');
+  q.tx(() => {
+    q.run('UPDATE users SET password_hash = ?, totp_enabled = 0, totp_secret = NULL, recovery_codes = NULL, active = 1 WHERE id = ?', auth.hashPassword(password), u.id);
+    q.run('DELETE FROM sessions WHERE user_id = ? OR mfa_user_id = ?', u.id, u.id);
+  });
+  audit(u.school_id, req.user.id, 'assistance.reinitialisation', { user: u.login });
+  renderSchool(req, res, u.school_id, { login: u.login, password });
+}));
+
+// Sauvegardes de la base
+r.get('/sauvegardes', act((req, res) => {
+  res.render('admin/backups', { title: 'Sauvegardes', list: backup.list(), remote: !!backup.s3Config(), dbPath: require('../db').currentPath() });
+}));
+
+r.post('/sauvegardes', act(async (req, res) => {
+  const b = await backup.run();
+  auth.flash(req, b.remote === 'echec' ? 'error' : 'success', `Sauvegarde ${b.name} créée${b.remote === 'ok' ? ' et envoyée au stockage externe' : b.remote === 'echec' ? ', mais l\'envoi externe a échoué (voir les journaux)' : ''}.`);
+  res.redirect('/admin/sauvegardes');
+}));
+
+r.get('/sauvegardes/:name', (req, res) => {
+  const p = backup.filePath(req.params.name);
+  if (!p) return res.status(404).render('public/error', { title: 'Introuvable', message: 'Sauvegarde introuvable.' });
+  audit(null, req.user.id, 'sauvegarde.telechargement', { name: req.params.name });
+  res.download(p);
+});
 
 module.exports = r;

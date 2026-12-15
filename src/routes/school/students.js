@@ -48,7 +48,12 @@ r.get('/eleves/export.csv', staff, act((req, res) => {
   const list = filteredAccounts(req);
   const guardians = new Map(q.all(`SELECT sg.student_id, g.name, g.phone FROM student_guardians sg JOIN guardians g ON g.id = sg.guardian_id
     WHERE g.school_id = ? ORDER BY sg.is_primary DESC`, req.school.id).reverse().map((g) => [g.student_id, g]));
-  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  // Une cellule commençant par = + - @ serait exécutée comme formule par Excel : on la neutralise.
+  const esc = (v) => {
+    let t = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(t) && !/^[+-]?[\d\s.,]+$/.test(t)) t = "'" + t;
+    return `"${t.replace(/"/g, '""')}"`;
+  };
   const lines = [['Matricule', 'Nom', 'Prénom', 'Sexe', 'Classe', 'Parent', 'Téléphone', 'Total année', 'Payé', 'Reste', 'En retard'].map(esc).join(';')];
   for (const a of list) {
     const g = guardians.get(a.student_id) || {};

@@ -50,3 +50,27 @@ document.querySelectorAll('textarea[data-count]').forEach((t) => {
   const upd = () => { const n = t.value.length; out.textContent = n + ' caractères · ' + Math.max(1, Math.ceil(n / 160)) + ' SMS'; };
   t.addEventListener('input', upd); upd();
 });
+// Actions sans JavaScript en ligne (compatible avec la politique de sécurité du contenu)
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-print],[data-back],[data-menu-toggle],[data-menu-close],[data-demo-login]');
+  if (!t) return;
+  const side = document.getElementById('side');
+  if (t.hasAttribute('data-print')) { e.preventDefault(); window.print(); }
+  else if (t.hasAttribute('data-back')) { if (history.length > 1) { e.preventDefault(); history.back(); } }
+  else if (t.hasAttribute('data-menu-toggle')) { if (side) side.classList.toggle('open'); }
+  else if (t.hasAttribute('data-menu-close')) { if (side) side.classList.remove('open'); }
+  else if (t.hasAttribute('data-demo-login')) {
+    const f = document.querySelector('#login');
+    const p = document.querySelector('#password');
+    if (f && p) { f.value = t.dataset.demoLogin; p.value = t.dataset.demoPassword; p.form.requestSubmit ? p.form.requestSubmit() : p.form.submit(); }
+  }
+});
+document.querySelectorAll('select[data-autosubmit]').forEach((s) => {
+  s.addEventListener('change', () => {
+    if (s.dataset.clear && s.form.elements[s.dataset.clear]) s.form.elements[s.dataset.clear].value = '';
+    s.form.submit();
+  });
+});
+document.querySelectorAll('input[data-mirror-next]').forEach((c) => {
+  c.addEventListener('change', () => { c.nextElementSibling.value = c.checked ? '1' : '0'; });
+});

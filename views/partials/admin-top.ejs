@@ -1,0 +1,12 @@
+<%- include('head') %>
+<body>
+<header class="public-top admin-top"><a class="brand" href="/admin"><%- include('logo') %> Kelasi · Plateforme</a>
+  <nav class="admin-nav">
+    <a class="btn sm<%= path === '/admin' || path.startsWith('/admin/ecoles') ? ' primary' : '' %>" href="/admin"><%- icon('school') %><span class="uname">Établissements</span></a>
+    <a class="btn sm<%= path.startsWith('/admin/sauvegardes') ? ' primary' : '' %>" href="/admin/sauvegardes"><%- icon('history') %><span class="uname">Sauvegardes</span></a>
+    <a class="btn sm<%= path === '/securite' ? ' primary' : '' %>" href="/securite"><%- icon('shield') %><span class="uname">Sécurité</span></a>
+    <form method="post" action="/deconnexion" class="inline"><%- include('csrf') %><button class="btn sm" title="Déconnexion"><%- icon('logout') %></button></form>
+  </nav>
+</header>
+<main class="public">
+<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>

@@ -1,10 +1,22 @@
 <%- include('../partials/auth-top') %>
 <h1>Connexion</h1>
 <p class="sub">Direction, comptabilité, secrétariat et enseignants.</p>
+<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>
 <% if (error) { %><div class="flash error"><%= error %></div><% } %>
-<form method="post">
+<% if (typeof demo !== 'undefined' && demo) { %>
+<div class="demo-box">
+  <strong><%- icon('sparkles') %> Site de démonstration</strong>
+  <p>Données fictives, remises à zéro régulièrement. Cliquez sur un compte pour le remplir :</p>
+  <div class="demo-accounts">
+    <% demo.forEach((a) => { %><button type="button" class="chip" data-demo-login="<%= a.login %>" data-demo-password="<%= a.password %>"><%= a.role %></button><% }) %>
+  </div>
+  <small class="muted">Mot de passe : <code><%= demo[0].password %></code></small>
+</div>
+<% } %>
+<form method="post"><%- include('../partials/csrf') %>
   <div class="field"><label for="login">E-mail ou téléphone</label><div class="input-ic"><%- icon('user') %><input id="login" name="login" value="<%= login %>" required autocomplete="username" placeholder="vous@ecole.cg ou 06 123 45 67"></div></div>
   <div class="field"><label for="password">Mot de passe</label><div class="input-ic"><%- icon('lock') %><input id="password" type="password" name="password" required autocomplete="current-password"></div></div>
+  <p class="forgot"><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
   <button class="btn primary block">Se connecter</button>
 </form>
 <div class="divider">ou</div>

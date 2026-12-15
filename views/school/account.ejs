@@ -9,4 +9,9 @@
     <button class="btn primary">Changer le mot de passe</button>
   </form>
 </div>
+<div class="card" style="max-width:520px">
+  <h2><%- icon('shield') %> Sécurité</h2>
+  <p>Double authentification : <strong><%= user.totp_enabled ? 'activée' : 'désactivée' %></strong> · Téléphone de récupération : <strong><%= user.phone ? fmt.phoneDisplay(user.phone) : 'aucun' %></strong></p>
+  <a class="btn" href="/securite">Gérer la sécurité du compte</a>
+</div>
 <%- include('../partials/bottom') %>

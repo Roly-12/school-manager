@@ -1,9 +1,9 @@
 <%- include('../partials/top') %>
 <div class="page-head"><div><h1>Emplois du temps</h1><div class="muted"><%= target ? (mode === 'classe' ? 'Classe ' + target.name : target.first_name + ' ' + target.last_name) : 'Choisissez une classe ou un enseignant' %></div></div>
-  <% if (target) { %><button class="btn no-print" onclick="window.print()">Imprimer</button><% } %></div>
+  <% if (target) { %><button type="button" class="btn no-print" data-print>Imprimer</button><% } %></div>
 <form class="card filters no-print" method="get">
-  <div class="field"><label>Classe</label><select name="classe" onchange="this.form.enseignant.value='';this.form.submit()"><option value="">—</option><% classes.forEach((c) => { %><option value="<%= c.id %>" <%= mode === 'classe' && target.id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
-  <div class="field"><label>Enseignant</label><select name="enseignant" onchange="this.form.classe.value='';this.form.submit()"><option value="">—</option><% teachers.forEach((t) => { %><option value="<%= t.id %>" <%= mode === 'enseignant' && target && target.id === t.id ? 'selected' : '' %>><%= t.last_name %> <%= t.first_name %></option><% }) %></select></div>
+  <div class="field"><label>Classe</label><select name="classe" data-autosubmit data-clear="enseignant"><option value="">—</option><% classes.forEach((c) => { %><option value="<%= c.id %>" <%= mode === 'classe' && target.id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+  <div class="field"><label>Enseignant</label><select name="enseignant" data-autosubmit data-clear="classe"><option value="">—</option><% teachers.forEach((t) => { %><option value="<%= t.id %>" <%= mode === 'enseignant' && target && target.id === t.id ? 'selected' : '' %>><%= t.last_name %> <%= t.first_name %></option><% }) %></select></div>
 </form>
 <% if (target) { %>
 <div class="card">

@@ -1,9 +1,4 @@
-<%- include('../partials/head') %>
-<body>
-<header class="public-top"><a class="brand" href="/admin"><span>K</span> Kelasi · Plateforme</a>
-  <form method="post" action="/deconnexion" class="inline"><%- include('../partials/csrf') %><button class="btn sm">Déconnexion</button></form></header>
-<main class="public">
-<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>
+<%- include('../partials/admin-top') %>
 <div class="kpis">
   <div class="kpi"><div class="l">Établissements</div><div class="v"><%= stats.total %></div><div class="s"><%= stats.active %> payants · <%= stats.trial %> en essai · <%= stats.expired %> expirés</div></div>
   <div class="kpi ok"><div class="l">Revenu mensuel récurrent</div><div class="v"><%= fmt.money(stats.mrr) %></div></div>
@@ -33,4 +28,4 @@
   </div>
   <button class="btn primary">Créer</button>
 </form>
-</main></body></html>
+<%- include('../partials/admin-bottom') %>

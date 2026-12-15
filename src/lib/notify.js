@@ -106,4 +106,4 @@ function primaryGuardians(studentId) {
     WHERE sg.student_id = ? ORDER BY sg.is_primary DESC, g.id`, studentId);
 }
 
-module.exports = { DEFAULT_TEMPLATES, TEMPLATE_LABELS, VARIABLES, template, render, waLink, send, primaryGuardians };
+module.exports = { DEFAULT_TEMPLATES, TEMPLATE_LABELS, VARIABLES, template, render, waLink, send, primaryGuardians, sendSms, sendWhatsApp };

@@ -29,7 +29,7 @@
     </div>
     <div class="field"><label>Note</label><input name="note"></div>
     <% if (guardian) { %>
-      <label class="check"><input type="checkbox" name="notify" value="1" checked onchange="this.nextElementSibling.value = this.checked ? '1' : '0'"><input type="hidden" name="notify" value="1">
+      <label class="check"><input type="checkbox" name="notify" value="1" checked data-mirror-next><input type="hidden" name="notify" value="1">
         Prévenir <%= guardian.name %> (<%= fmt.phoneDisplay(guardian.phone) %>) du paiement et du reste à payer</label>
     <% } else { %><p class="muted">Aucun parent enregistré : pas de confirmation possible. <a href="/eleves/<%= enr.student_id %>">Ajouter un parent</a></p><% } %>
     <div style="margin-top:1rem"><button class="btn primary lg" <%= acc.balance === 0 ? 'disabled' : '' %>>Enregistrer et imprimer le reçu</button></div>

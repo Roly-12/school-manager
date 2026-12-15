@@ -37,8 +37,10 @@ function createSchool({ name, city, phone, email, adminName, login, password, pl
     const y = defaultYear();
     q.insert('INSERT INTO school_years (school_id, label, start_date, first_month, months_count, due_day, is_current) VALUES (?,?,?,?,?,?,1)',
       schoolId, y.label, y.start_date, y.first_month, y.months_count, y.due_day);
-    const userId = q.insert("INSERT INTO users (school_id, name, login, password_hash, role) VALUES (?,?,?,?, 'directeur')",
-      schoolId, adminName.trim(), normLogin, auth.hashPassword(password));
+    // Téléphone du directeur (mot de passe oublié) : celui de l'identifiant, sinon celui de l'école
+    const userPhone = normLogin.startsWith('+') ? normLogin : fmt.phone(phone) || null;
+    const userId = q.insert("INSERT INTO users (school_id, name, login, password_hash, role, phone) VALUES (?,?,?,?, 'directeur', ?)",
+      schoolId, adminName.trim(), normLogin, auth.hashPassword(password), userPhone);
     audit(schoolId, userId, 'ecole.creation', { name });
     return { schoolId, userId };
   });

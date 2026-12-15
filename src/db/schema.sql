@@ -28,14 +28,20 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL,                             -- superadmin | directeur | comptable | secretaire | enseignant
   teacher_id INTEGER REFERENCES teachers(id),
+  phone TEXT,                                     -- pour la réinitialisation du mot de passe
+  totp_secret TEXT,                               -- double authentification (application)
+  totp_enabled INTEGER NOT NULL DEFAULT 0,
+  totp_last_step INTEGER,                         -- empêche la réutilisation d'un code
+  recovery_codes TEXT,                            -- codes de secours (empreintes, JSON)
   active INTEGER NOT NULL DEFAULT 1,
   last_login_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY,                            -- empreinte SHA-256 du jeton du cookie
   user_id INTEGER REFERENCES users(id),
+  mfa_user_id INTEGER REFERENCES users(id),       -- mot de passe validé, code 2FA attendu
   guardian_id INTEGER REFERENCES guardians(id),
   csrf TEXT NOT NULL,
   flash TEXT,
@@ -275,6 +281,23 @@ CREATE TABLE IF NOT EXISTS audit_log (
   action TEXT NOT NULL,
   details TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS throttle (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 0,
+  first_at INTEGER NOT NULL,
+  locked_until INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS auth_codes (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  purpose TEXT NOT NULL,             -- reset
+  code_hash TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  used INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS idx_enr_class ON enrollments(class_id);

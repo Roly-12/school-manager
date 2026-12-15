@@ -44,6 +44,7 @@ r.post('/parametres/modeles', director, act((req, res) => {
 }));
 
 r.post('/parametres/utilisateurs', director, act((req, res) => {
+  if (require('../../lib/bootstrap').isDemo()) throw new UserError('Gestion des comptes désactivée sur le site de démonstration.');
   const b = req.body;
   if (b.id) {
     const u = q.get('SELECT * FROM users WHERE id = ? AND school_id = ?', b.id, req.school.id);
@@ -114,6 +115,7 @@ r.post('/parametres/annees', director, act((req, res) => {
 
 r.get('/compte', auth.requireUser(...ALL), (req, res) => res.render('school/account', { title: 'Mon compte' }));
 r.post('/compte', auth.requireUser(...ALL), act((req, res) => {
+  if (require('../../lib/bootstrap').isDemo()) throw new UserError('Désactivé sur le site de démonstration.');
   const u = q.get('SELECT * FROM users WHERE id = ?', req.user.id);
   if (!auth.verifyPassword(req.body.current || '', u.password_hash)) throw new UserError('Mot de passe actuel incorrect.');
   if (!req.body.password || req.body.password.length < 8 || req.body.password !== req.body.password2) throw new UserError('Nouveau mot de passe invalide ou différent de la confirmation (8 caractères minimum).');

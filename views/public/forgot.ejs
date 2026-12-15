@@ -1,0 +1,11 @@
+<%- include('../partials/auth-top') %>
+<h1>Mot de passe oublié</h1>
+<p class="sub">Saisissez votre identifiant : nous enverrons un code à 6 chiffres par SMS au numéro de téléphone enregistré sur votre compte.</p>
+<% if (error) { %><div class="flash error"><%= error %></div><% } %>
+<form method="post"><%- include('../partials/csrf') %>
+  <div class="field"><label for="login">E-mail ou téléphone</label><div class="input-ic"><%- icon('user') %><input id="login" name="login" value="<%= login %>" required autocomplete="username" placeholder="vous@ecole.cg ou 06 123 45 67"></div></div>
+  <button class="btn primary block">Recevoir un code par SMS</button>
+</form>
+<p class="alt">Pas de numéro enregistré ? Demandez au directeur de votre école de vous attribuer un nouveau mot de passe (Paramètres › Utilisateurs). Directeur : contactez l'assistance Kelasi.</p>
+<p class="alt"><a href="/connexion">Revenir à la connexion</a></p>
+<%- include('../partials/auth-bottom') %>

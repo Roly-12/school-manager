@@ -1,30 +1,39 @@
 'use strict';
 /** Portail parents : le parent voit lui-même ce qui a été payé, ce qui reste, les notes et les absences. */
 const express = require('express');
-const { q } = require('../db');
+const { q, audit } = require('../db');
 const auth = require('../lib/auth');
 const fmt = require('../lib/format');
 const finance = require('../lib/finance');
 const grades = require('../lib/grades');
 
+const throttle = require('../lib/throttle');
+
 const r = express.Router();
-const attempts = new Map();
+// Code à 6 chiffres : 5 erreurs sur un numéro bloquent ce numéro 30 minutes et alertent l'école.
+const LIMIT_PHONE = { max: 5, windowMin: 30, lockMin: 30 };
+const LIMIT_IP = { max: 20, windowMin: 30, lockMin: 30 };
 
 r.get('/connexion', (req, res) => res.render('parent/login', { title: 'Espace parents', error: null, phone: '' }));
 
 r.post('/connexion', (req, res) => {
   const phone = fmt.phone(req.body.phone);
-  const key = req.ip + ':' + phone;
-  const now = Date.now();
-  const list = (attempts.get(key) || []).filter((t) => now - t < 15 * 60000);
-  if (list.length >= 5) return res.status(429).render('parent/login', { title: 'Espace parents', error: 'Trop de tentatives. Réessayez dans 15 minutes.', phone: req.body.phone });
-  const g = q.all('SELECT * FROM guardians WHERE phone = ? AND pin_hash IS NOT NULL', phone).find((x) => auth.verifyPassword(String(req.body.pin || '').trim(), x.pin_hash));
+  const phoneKey = 'pin:' + phone;
+  const ipKey = 'pin-ip:' + req.ip;
+  const wait = Math.max(throttle.lockedFor(phoneKey), throttle.lockedFor(ipKey));
+  if (wait) return res.status(429).render('parent/login', { title: 'Espace parents', error: `Trop de tentatives. Pour votre sécurité, l'accès est bloqué ${wait} minute(s). L'école a été prévenue.`, phone: req.body.phone });
+  const candidates = phone ? q.all('SELECT * FROM guardians WHERE phone = ? AND pin_hash IS NOT NULL', phone) : [];
+  const g = candidates.find((x) => auth.verifyPassword(String(req.body.pin || '').trim(), x.pin_hash));
   if (!g) {
-    list.push(now); attempts.set(key, list);
+    throttle.fail(ipKey, LIMIT_IP);
+    if (throttle.fail(phoneKey, LIMIT_PHONE)) {
+      // Alerte dans le journal de chaque école concernée (visible par le directeur)
+      for (const sid of new Set(candidates.map((x) => x.school_id))) audit(sid, null, 'parent.code.blocage', { phone, ip: req.ip });
+    }
     return res.status(401).render('parent/login', { title: 'Espace parents', error: "Numéro ou code incorrect. Le code d'accès vous est remis par l'école.", phone: req.body.phone });
   }
-  attempts.delete(key);
-  auth.createSession(res, { guardianId: g.id });
+  throttle.reset(phoneKey);
+  auth.createSession(res, { guardianId: g.id }, req);
   res.redirect('/parent');
 });
 

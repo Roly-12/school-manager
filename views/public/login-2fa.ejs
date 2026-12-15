@@ -1,0 +1,11 @@
+<%- include('../partials/auth-top') %>
+<h1>Vérification en deux étapes</h1>
+<p class="sub">Ouvrez votre application d'authentification (Google Authenticator, Microsoft Authenticator…) et saisissez le code à 6 chiffres affiché pour Kelasi.</p>
+<% if (error) { %><div class="flash error"><%= error %></div><% } %>
+<form method="post"><%- include('../partials/csrf') %>
+  <div class="field"><label for="code">Code de vérification</label><div class="input-ic"><%- icon('shield') %><input id="code" name="code" required autofocus autocomplete="one-time-code" inputmode="numeric" maxlength="20" placeholder="123456"></div>
+    <small class="muted">Téléphone perdu ? Saisissez un de vos codes de secours.</small></div>
+  <button class="btn primary block">Valider</button>
+</form>
+<p class="alt"><a href="/connexion">Revenir à la connexion</a></p>
+<%- include('../partials/auth-bottom') %>

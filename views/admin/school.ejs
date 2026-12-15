@@ -1,8 +1,4 @@
-<%- include('../partials/head') %>
-<body>
-<header class="public-top"><a class="brand" href="/admin"><span>K</span> Kelasi · Plateforme</a><a class="btn" href="/admin">← Établissements</a></header>
-<main class="public">
-<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>
+<%- include('../partials/admin-top') %>
 <h1><%= s.name %></h1>
 <p class="muted"><%= s.city || '' %> · <%= s.phone ? fmt.phoneDisplay(s.phone) : '' %> · créé le <%= fmt.date(s.created_at) %> · identifiant « <%= s.slug %> »</p>
 <div class="kpis">
@@ -41,5 +37,13 @@
   <tbody><% history.forEach((h) => { %><tr><td><%= fmt.date(h.paid_at) %></td><td><%= plans.plan(h.plan).name %></td><td class="num"><%= h.months %></td><td class="num"><%= fmt.money(h.amount) %></td><td><%= fmt.METHODS[h.method] || '' %> <%= h.reference || '' %></td><td><%= fmt.date(h.new_end) %></td><td><%= h.recorder || '' %></td></tr><% }) %>
   <% if (!history.length) { %><tr><td colspan="7" class="empty">Aucun paiement.</td></tr><% } %></tbody>
 </table></div>
-<div class="card"><h2>Utilisateurs</h2><table><tbody><% users.forEach((u) => { %><tr><td><%= u.name %></td><td><%= u.login %></td><td><%= fmt.ROLES[u.role] %></td><td><%= u.active ? '' : 'désactivé' %></td><td><%= u.last_login_at ? fmt.date(u.last_login_at) : 'jamais' %></td></tr><% }) %></tbody></table></div>
-</main></body></html>
+<div class="card"><h2>Utilisateurs</h2>
+<p class="muted">Assistance : si un directeur a perdu son mot de passe ou son téléphone, vérifiez son identité (appel au numéro de l'école), puis attribuez un mot de passe provisoire. Il devra le changer ensuite.</p>
+<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Téléphone</th><th>2FA</th><th>Dernière connexion</th><th></th></tr></thead><tbody><% users.forEach((u) => { %><tr>
+  <td><%= u.name %><%= u.active ? '' : ' (désactivé)' %></td><td><%= u.login %></td><td><%= fmt.ROLES[u.role] %></td><td><%= u.phone ? fmt.phoneDisplay(u.phone) : '—' %></td>
+  <td><%= u.totp_enabled ? 'activée' : '—' %></td><td><%= u.last_login_at ? fmt.date(u.last_login_at) : 'jamais' %></td>
+  <td><form method="post" action="/admin/ecoles/<%= s.id %>/utilisateurs/<%= u.id %>/reinitialiser" class="inline" data-confirm="Attribuer un mot de passe provisoire à <%= u.name %> et désactiver sa double authentification ?"><%- include('../partials/csrf') %><button class="btn sm">Réinitialiser l'accès</button></form></td>
+</tr><% }) %></tbody></table></div>
+<% if (typeof tempPassword !== 'undefined' && tempPassword) { %><div class="flash success">Mot de passe provisoire pour <strong><%= tempPassword.login %></strong> : <code style="font-size:1.1em"><%= tempPassword.password %></code> — communiquez-le par téléphone uniquement. Il ne sera plus affiché.</div><% } %>
+</div>
+<%- include('../partials/admin-bottom') %>

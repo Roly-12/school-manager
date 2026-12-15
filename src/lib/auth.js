@@ -33,6 +33,25 @@ function randomPin() {
   return String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 }
 
+/** Codes de secours (2FA) : 8 codes à usage unique, seule leur empreinte est stockée. */
+const normRecovery = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function generateRecoveryCodes(userId) {
+  const codes = Array.from({ length: 8 }, () => randomCode(10));
+  q.run('UPDATE users SET recovery_codes = ? WHERE id = ?', JSON.stringify(codes.map(hashToken)), userId);
+  return codes.map((c) => `${c.slice(0, 5)}-${c.slice(5)}`);
+}
+
+function useRecoveryCode(user, code) {
+  const c = normRecovery(code);
+  if (c.length !== 10 || !user.recovery_codes) return false;
+  const list = JSON.parse(user.recovery_codes);
+  const i = list.indexOf(hashToken(c));
+  if (i < 0) return false;
+  list.splice(i, 1);
+  q.run('UPDATE users SET recovery_codes = ? WHERE id = ?', JSON.stringify(list), user.id);
+  return true;
+}
+
 function parseCookies(header) {
   const out = {};
   (header || '').split(';').forEach((p) => {
@@ -42,12 +61,23 @@ function parseCookies(header) {
   return out;
 }
 
-function createSession(res, { userId = null, guardianId = null }) {
-  const id = crypto.randomBytes(32).toString('hex');
+/** Seule l'empreinte du jeton est stockée : une copie volée de la base ne permet pas d'usurper une session. */
+function hashToken(token) {
+  return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+
+/**
+ * Ouvre une nouvelle session (l'ancienne éventuelle est supprimée : pas de fixation de session).
+ * mfaUserId : mot de passe validé, en attente du code de double authentification (session limitée, 10 min).
+ */
+function createSession(res, { userId = null, guardianId = null, mfaUserId = null }, req = null) {
+  if (req?.sessionId) q.run('DELETE FROM sessions WHERE id = ?', req.sessionId);
+  const token = crypto.randomBytes(32).toString('hex');
   const csrf = crypto.randomBytes(16).toString('hex');
-  const exp = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
-  q.run('INSERT INTO sessions (id, user_id, guardian_id, csrf, expires_at) VALUES (?,?,?,?,?)', id, userId, guardianId, csrf, exp);
-  res.setHeader('Set-Cookie', `${COOKIE}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
+  const ttl = mfaUserId ? 600000 : SESSION_DAYS * 86400000;
+  const exp = new Date(Date.now() + ttl).toISOString();
+  q.run('INSERT INTO sessions (id, user_id, guardian_id, mfa_user_id, csrf, expires_at) VALUES (?,?,?,?,?,?)', hashToken(token), userId, guardianId, mfaUserId, csrf, exp);
+  res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(ttl / 1000)}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
 }
 
 function destroySession(req, res) {
@@ -63,16 +93,17 @@ function sessionMiddleware(req, res, next) {
   res.locals.school = null;
   res.locals.flash = null;
   if (sid) {
-    const s = q.get('SELECT * FROM sessions WHERE id = ? AND expires_at > ?', sid, new Date().toISOString());
+    const s = q.get('SELECT * FROM sessions WHERE id = ? AND expires_at > ?', hashToken(sid), new Date().toISOString());
     if (s) {
-      req.sessionId = sid;
+      req.sessionId = s.id;
+      req.mfaUserId = s.mfa_user_id;
       req.csrf = s.csrf;
       if (s.flash) {
         try { res.locals.flash = JSON.parse(s.flash); } catch { /* ignore */ }
         q.run('UPDATE sessions SET flash = NULL WHERE id = ?', sid);
       }
       if (s.user_id) {
-        const u = q.get('SELECT id, school_id, name, login, role, teacher_id, active FROM users WHERE id = ?', s.user_id);
+        const u = q.get('SELECT id, school_id, name, login, role, teacher_id, phone, totp_enabled, active FROM users WHERE id = ?', s.user_id);
         if (u && u.active) req.user = u;
       }
       if (s.guardian_id) req.guardian = q.get('SELECT * FROM guardians WHERE id = ?', s.guardian_id);
@@ -136,6 +167,6 @@ function requireGuardian(req, res, next) {
 }
 
 module.exports = {
-  hashPassword, verifyPassword, randomCode, randomPin, createSession, destroySession,
+  hashToken, hashPassword, verifyPassword, generateRecoveryCodes, useRecoveryCode, randomCode, randomPin, createSession, destroySession,
   sessionMiddleware, flash, csrfCheck, requireUser, requireSchool, requireActiveSubscription, requireGuardian,
 };

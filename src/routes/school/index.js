@@ -52,7 +52,12 @@ r.get('/tableau-de-bord', auth.requireUser(...ALL), act((req, res) => {
     ? q.all(`SELECT DISTINCT c.* FROM classes c LEFT JOIN subjects sb ON sb.class_id = c.id
         WHERE c.school_id = ? AND c.school_year_id = ? AND (sb.teacher_id = ? OR c.head_teacher_id = ?) ORDER BY c.name`, s.id, y.id, req.user.teacher_id, req.user.teacher_id)
     : [];
-  res.render('school/dashboard', { title: 'Tableau de bord', stats, months, classes, recent, myClasses, welcome: req.query.bienvenue });
+  // Alertes de sécurité des 7 derniers jours (directeur uniquement)
+  const securityAlerts = req.user.role === 'directeur'
+    ? q.all(`SELECT action, details, created_at FROM audit_log WHERE school_id = ? AND action IN ('parent.code.blocage', 'connexion.blocage', '2fa.blocage')
+        AND created_at >= datetime('now', '-7 days') ORDER BY id DESC LIMIT 5`, s.id).map((a) => ({ ...a, details: JSON.parse(a.details || '{}') }))
+    : [];
+  res.render('school/dashboard', { title: 'Tableau de bord', stats, months, classes, recent, myClasses, securityAlerts, twofaOff: req.user.role === 'directeur' && !req.user.totp_enabled, welcome: req.query.bienvenue });
 }));
 
 r.use(require('./students'));

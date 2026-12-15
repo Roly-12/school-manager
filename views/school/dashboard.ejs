@@ -9,6 +9,15 @@
     <% if (can('enseignant', 'secretaire')) { %><a class="btn" href="/presences">Faire l'appel</a><% } %>
   </div>
 </div>
+<% securityAlerts.forEach((a) => { %>
+  <div class="flash error"><%- icon('shield') %> <strong>Alerte sécurité</strong> (<%= fmt.date(a.created_at) %>) :
+    <% if (a.action === 'parent.code.blocage') { %>plusieurs codes parent erronés pour le numéro <%= fmt.phoneDisplay(a.details.phone) %> : accès bloqué 30 minutes. Si ce n'est pas le parent, un élève tente peut-être de consulter le compte.
+    <% } else { %>trop de tentatives de connexion échouées sur un compte de l'école : accès bloqué 15 minutes.<% } %>
+    <a href="/journal">Voir le journal</a></div>
+<% }) %>
+<% if (twofaOff) { %>
+  <div class="flash"><%- icon('shield') %> Protégez l'accès à la caisse de l'école : <a href="/securite"><strong>activez la double authentification</strong></a> (2 minutes, avec votre téléphone).</div>
+<% } %>
 <% if (welcome) { %>
   <div class="card" style="border-color:#b5dfc6">
     <h2>Bienvenue sur Kelasi ! Vos premiers pas :</h2>

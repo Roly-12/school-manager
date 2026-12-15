@@ -1,0 +1,13 @@
+<%- include('../partials/auth-top') %>
+<h1>Nouveau mot de passe</h1>
+<% if (info) { %><div class="flash success"><%= info %></div><% } %>
+<% if (error) { %><div class="flash error"><%= error %></div><% } %>
+<form method="post" action="/mot-de-passe-oublie/code"><%- include('../partials/csrf') %>
+  <div class="field"><label for="login">E-mail ou téléphone</label><div class="input-ic"><%- icon('user') %><input id="login" name="login" value="<%= login %>" required autocomplete="username"></div></div>
+  <div class="field"><label for="code">Code reçu par SMS</label><div class="input-ic"><%- icon('message') %><input id="code" name="code" required inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div></div>
+  <div class="field"><label for="password">Nouveau mot de passe (8 caractères min.)</label><div class="input-ic"><%- icon('lock') %><input id="password" type="password" name="password" minlength="8" required autocomplete="new-password"></div></div>
+  <div class="field"><label for="password2">Confirmer</label><div class="input-ic"><%- icon('lock') %><input id="password2" type="password" name="password2" minlength="8" required autocomplete="new-password"></div></div>
+  <button class="btn primary block">Enregistrer le mot de passe</button>
+</form>
+<p class="alt"><a href="/mot-de-passe-oublie">Renvoyer un code</a> · <a href="/connexion">Connexion</a></p>
+<%- include('../partials/auth-bottom') %>
