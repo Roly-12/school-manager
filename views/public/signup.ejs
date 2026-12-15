@@ -1,28 +1,29 @@
-<%- include('../partials/public-top') %>
-<div class="card" style="max-width:640px;margin:2rem auto">
-  <h1>Créer mon établissement</h1>
-  <p class="muted">30 jours d'essai gratuit, sans engagement.</p>
-  <% if (error) { %><div class="flash error"><%= error %></div><% } %>
-  <form method="post">
-    <fieldset><legend>L'établissement</legend>
-      <div class="field"><label>Nom de l'école *</label><input name="name" value="<%= v.name || '' %>" required placeholder="Ex. : Complexe scolaire Les Palmiers"></div>
-      <div class="row">
-        <div class="field"><label>Ville</label><input name="city" value="<%= v.city || '' %>" placeholder="Brazzaville, Pointe-Noire..."></div>
-        <div class="field"><label>Téléphone de l'école</label><input name="phone" value="<%= v.phone || '' %>" placeholder="06 123 45 67"></div>
-      </div>
-      <div class="field"><label>Formule souhaitée</label>
-        <select name="plan"><% Object.entries(plans.PLANS).forEach(([k, p]) => { %><option value="<%= k %>" <%= (v.plan || query.formule) === k ? 'selected' : '' %>><%= p.name %> — <%= fmt.money(p.price) %>/mois</option><% }) %></select>
-      </div>
-    </fieldset>
-    <fieldset><legend>Compte du directeur</legend>
-      <div class="field"><label>Nom complet *</label><input name="adminName" value="<%= v.adminName || '' %>" required></div>
-      <div class="field"><label>E-mail ou téléphone (identifiant) *</label><input name="login" value="<%= v.login || '' %>" required></div>
-      <div class="row">
-        <div class="field"><label>Mot de passe * (8 caractères min.)</label><input type="password" name="password" minlength="8" required></div>
-        <div class="field"><label>Confirmer *</label><input type="password" name="password2" minlength="8" required></div>
-      </div>
-    </fieldset>
-    <button class="btn primary lg">Créer mon école</button>
-  </form>
-</div>
-<%- include('../partials/public-bottom') %>
+<%- include('../partials/auth-top') %>
+<h1>Créer mon école</h1>
+<p class="sub">30 jours d'essai gratuit, sans engagement. Prêt en 2 minutes.</p>
+<% if (error) { %><div class="flash error"><%= error %></div><% } %>
+<form method="post">
+  <div class="field"><label>Nom de l'école</label><div class="input-ic"><%- icon('school') %><input name="name" value="<%= v.name || '' %>" required placeholder="Complexe scolaire Les Palmiers"></div></div>
+  <div class="row">
+    <div class="field"><label>Ville</label><input name="city" value="<%= v.city || '' %>" placeholder="Brazzaville"></div>
+    <div class="field"><label>Téléphone de l'école</label><input name="phone" value="<%= v.phone || '' %>" inputmode="tel" placeholder="06 123 45 67"></div>
+  </div>
+  <div class="field"><label>Formule</label>
+    <div class="plan-pick">
+      <% const sel = v.plan || query.formule || 'standard'; Object.entries(plans.PLANS).forEach(([k, p]) => { %>
+        <label><input type="radio" name="plan" value="<%= k %>" <%= sel === k ? 'checked' : '' %>><span><%= p.name %><small><%= fmt.money(p.price, false) %> F/mois</small></span></label>
+      <% }) %>
+    </div>
+    <small class="muted">Gratuit pendant l'essai. Vous pourrez changer plus tard.</small>
+  </div>
+  <div class="divider">Compte du directeur</div>
+  <div class="field"><label>Nom complet</label><input name="adminName" value="<%= v.adminName || '' %>" required></div>
+  <div class="field"><label>E-mail ou téléphone (identifiant)</label><div class="input-ic"><%- icon('user') %><input name="login" value="<%= v.login || '' %>" required autocomplete="username"></div></div>
+  <div class="row">
+    <div class="field"><label>Mot de passe</label><input type="password" name="password" minlength="8" required autocomplete="new-password" placeholder="8 caractères minimum"></div>
+    <div class="field"><label>Confirmation</label><input type="password" name="password2" minlength="8" required autocomplete="new-password"></div>
+  </div>
+  <button class="btn primary block">Créer mon école <%- icon('arrowRight') %></button>
+</form>
+<p class="alt">Déjà un compte ? <a href="/connexion"><strong>Se connecter</strong></a></p>
+<%- include('../partials/auth-bottom') %>

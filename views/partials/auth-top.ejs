@@ -1,0 +1,21 @@
+<%- include('head') %>
+<body class="site">
+<div class="auth">
+  <aside class="auth-aside">
+    <a class="logo" href="/"><%- include('logo') %>Kelasi</a>
+    <div class="quote">
+      <% if (typeof parentMode !== 'undefined' && parentMode) { %>
+        <h2>Suivez la scolarité de vos enfants, où que vous soyez.</h2>
+        <p>Paiements, reçus, notes et absences : tout ce que l'école enregistre, vous le voyez.</p>
+        <ul><li><%- icon('check') %> Chaque paiement confirmé par l'école</li><li><%- icon('check') %> Le reste à payer, mois par mois</li><li><%- icon('check') %> Moyennes et rangs à chaque trimestre</li></ul>
+      <% } else { %>
+        <h2>La gestion de votre école, enfin claire.</h2>
+        <p>Effectifs exacts, encaissements du jour, impayés et bulletins, sur votre téléphone comme sur ordinateur.</p>
+        <ul><li><%- icon('check') %> Reçus numérotés avec QR code</li><li><%- icon('check') %> Parents prévenus à chaque paiement</li><li><%- icon('check') %> Notes, moyennes et bulletins automatiques</li></ul>
+      <% } %>
+    </div>
+    <small>© <%= new Date().getFullYear() %> Kelasi · Montants en francs CFA (XAF)</small>
+  </aside>
+  <main class="auth-main">
+    <div class="top-link"><a class="logo" href="/"><%- include('logo') %>Kelasi</a><a class="btn sm" href="/"><%- icon('home') %> Accueil</a></div>
+    <div class="auth-form">

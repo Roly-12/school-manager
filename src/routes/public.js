@@ -17,9 +17,13 @@ function tooMany(key) {
 }
 function fail(key) { (attempts.get(key) || attempts.set(key, []).get(key)).push(Date.now()); }
 
-r.get('/', (req, res) => {
+let demoQr = null;
+r.get('/', async (req, res, next) => {
   if (req.user) return res.redirect(req.user.role === 'superadmin' ? '/admin' : '/tableau-de-bord');
-  res.render('public/home', { title: 'Kelasi — la gestion scolaire simple' });
+  try {
+    demoQr = demoQr || await require('qrcode').toString(`${res.locals.baseUrl}/v`, { type: 'svg', margin: 0 });
+    res.render('public/home', { title: 'Logiciel de gestion scolaire', demoQr });
+  } catch (e) { next(e); }
 });
 
 r.get('/connexion', (req, res) => res.render('public/login', { title: 'Connexion', error: null, login: '' }));

@@ -1,48 +1,242 @@
-<%- include('../partials/public-top') %>
-<section class="hero">
-  <div>
-    <h1>Fini les cahiers : gérez votre école depuis votre téléphone.</h1>
-    <p>Effectifs exacts, frais de scolarité, acomptes et soldes en francs CFA, reçus numérotés, rappels aux parents par SMS ou WhatsApp, notes et bulletins. Le tout dans une seule application.</p>
-    <div class="actions">
-      <a class="btn primary lg" href="/inscription">Essai gratuit de 30 jours</a>
-      <a class="btn lg" href="/connexion">J'ai déjà un compte</a>
+<%- include('../partials/head') %>
+<body class="site">
+<%- include('../partials/site-header', { headerDark: true }) %>
+
+<section class="hero2">
+  <div class="wrap">
+    <div>
+      <span class="pill"><span class="flag"></span> Conçu pour les écoles du Congo-Brazzaville</span>
+      <h1>La gestion de votre école, <em>enfin claire</em> et sans cahier.</h1>
+      <p class="lead">Élèves, frais de scolarité en FCFA, reçus, impayés, notes et bulletins : tout est réuni dans une seule application. Chaque parent est prévenu de chaque paiement par SMS ou WhatsApp.</p>
+      <div class="ctas">
+        <a class="btn gold xl" href="/inscription">Essai gratuit de 30 jours <%- icon('arrowRight') %></a>
+        <a class="btn ghost-dark xl" href="/connexion">J'ai déjà un compte</a>
+      </div>
+      <div class="reassure">
+        <span><%- icon('check') %> Aucune installation</span>
+        <span><%- icon('check') %> Fonctionne sur téléphone</span>
+        <span><%- icon('check') %> MTN MoMo &amp; Airtel Money</span>
+      </div>
     </div>
-  </div>
-  <div class="card">
-    <h3>Ce que reçoit le parent à chaque paiement</h3>
-    <div class="sms-preview">Complexe scolaire Les Palmiers : paiement de 25&nbsp;000 FCFA reçu le 05/11/2026 pour Grâce MBEMBA (CM2). Reçu N° PALM-26-00042. Reste à payer pour l'année : 150&nbsp;000 FCFA. Vérifier le reçu : kelasi.app/v/7KQ2M9XA</div>
-    <p class="muted" style="margin-top:.75rem">Le parent sait exactement ce qui a été versé. L'argent de la scolarité ne peut plus être détourné en chemin.</p>
+    <div class="mock" aria-hidden="true">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="ph-status"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="notif">
+            <div class="nh"><i>✉</i><b>LES PALMIERS</b><span>maintenant</span></div>
+            <p>Paiement de <b>25 000 FCFA</b> reçu pour Grâce MBEMBA (CM2). Reçu N° PALM-26-00042. Reste à payer : <b>150 000 FCFA</b>.</p>
+          </div>
+          <div class="ph-card">
+            <h5>Grâce MBEMBA</h5><div class="sub">CM2 · Année 2026-2027</div>
+            <div class="ph-row"><div class="ok">Payé<b>125 000</b></div><div style="text-align:right">Reste<b>150 000</b></div></div>
+            <div class="ph-bar"><i></i></div>
+            <div class="ph-months"><span class="p">Sep</span><span class="p">Oct</span><span class="p">Nov</span><span class="h">Déc</span><span>Jan</span></div>
+          </div>
+          <div class="ph-card">
+            <h5>Derniers reçus</h5>
+            <div class="ph-list">
+              <div><span>05/12 · Espèces</span><b>25 000</b></div>
+              <div><span>04/11 · MTN MoMo</span><b>25 000</b></div>
+              <div><span>03/10 · Airtel Money</span><b>25 000</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="float f1"><span class="badge-ic" style="background:#ecfdf3;color:#067647"><%- icon('shield') %></span><div><b>Reçu authentique</b>vérifié par QR code</div></div>
+      <div class="float f2"><span class="badge-ic" style="background:#fff6e0;color:#b54708"><%- icon('bell') %></span><div><b>12 rappels envoyés</b>aux parents en retard</div></div>
+    </div>
   </div>
 </section>
 
-<h2>Tout ce dont l'école a besoin</h2>
-<div class="grid g3" style="margin-bottom:2rem">
-  <div class="feature"><h3>Gestion des élèves</h3><p>Inscriptions, réinscriptions, dossiers complets, contacts des parents, historique scolaire, matricules automatiques.</p></div>
-  <div class="feature"><h3>Frais et paiements</h3><p>Échéancier mensuel, paiements partiels, reçus avec QR code, soldes restants, Mobile Money (MTN, Airtel), rapport de caisse.</p></div>
-  <div class="feature"><h3>Pédagogie</h3><p>Classes, matières et coefficients, enseignants, emplois du temps, notes, moyennes, rangs et bulletins imprimables.</p></div>
-  <div class="feature"><h3>Présences</h3><p>Appel en quelques secondes, retards, justificatifs, absences des enseignants, notification immédiate des parents.</p></div>
-  <div class="feature"><h3>Documents</h3><p>Certificats de scolarité, attestations de paiement, fiches d'inscription, listes de classe : prêts à imprimer.</p></div>
-  <div class="feature"><h3>Direction</h3><p>Effectifs, recettes, impayés, dépenses, taux de recouvrement et résultats par classe, journal de toutes les actions.</p></div>
+<div class="strip">
+  <div class="wrap">
+    <div><%- icon('wallet') %> Montants en francs CFA</div>
+    <div><%- icon('message') %> SMS et WhatsApp</div>
+    <div><%- icon('printer') %> Reçus et bulletins imprimables</div>
+    <div><%- icon('lock') %> Données séparées et sauvegardées</div>
+  </div>
 </div>
 
-<h2>Contre les détournements</h2>
-<div class="grid g3" style="margin-bottom:2rem">
-  <div class="feature"><h3>Confirmation au parent</h3><p>Chaque encaissement envoie au parent le montant reçu et le reste à payer.</p></div>
-  <div class="feature"><h3>Reçus infalsifiables</h3><p>Numérotation continue et code de vérification : un faux reçu est détecté en un scan.</p></div>
-  <div class="feature"><h3>Rien ne s'efface</h3><p>Un paiement ne peut pas être supprimé. Seul le directeur peut l'annuler, avec un motif, et tout est tracé.</p></div>
-</div>
-
-<h2>Abonnements</h2>
-<div class="grid g3">
-  <% Object.entries(plans.PLANS).forEach(([k, p]) => { %>
-    <div class="card price">
-      <h3><%= p.name %></h3>
-      <div class="amount"><%= fmt.money(p.price) %></div>
-      <div class="muted">par mois · 2 mois offerts en annuel</div>
-      <p style="margin-top:.75rem"><%= p.description %></p>
-      <a class="btn primary" href="/inscription?formule=<%= k %>">Commencer l'essai</a>
+<section class="section">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Le constat</span>
+      <h2 class="big">Le cahier ne dit pas qui a vraiment payé.</h2>
+      <p class="intro">Reçus perdus, argent remis à l'enfant qui n'arrive jamais à la caisse, effectifs approximatifs, bulletins recalculés à la main… Kelasi remplace tout cela par des chiffres fiables, disponibles à tout moment.</p>
     </div>
-  <% }) %>
-</div>
-<p class="muted">Paiement de l'abonnement par MTN Mobile Money, Airtel Money ou virement.</p>
-<%- include('../partials/public-bottom') %>
+    <div class="compare">
+      <div class="col before">
+        <h3><span style="color:var(--bad)"><%- icon('file') %></span> Avec les cahiers</h3>
+        <ul>
+          <li><span class="dot"><%- icon('x') %></span> On ne sait pas exactement combien d'élèves sont inscrits ni combien l'école doit encaisser.</li>
+          <li><span class="dot"><%- icon('x') %></span> Les acomptes et les restes à payer se calculent à la main, avec des erreurs.</li>
+          <li><span class="dot"><%- icon('x') %></span> Le parent ne sait pas si l'argent confié est bien arrivé à l'école.</li>
+          <li><span class="dot"><%- icon('x') %></span> Les bulletins prennent des jours à préparer.</li>
+        </ul>
+      </div>
+      <div class="col after">
+        <h3><span style="color:var(--brand)"><%- icon('sparkles') %></span> Avec Kelasi</h3>
+        <ul>
+          <li><span class="dot"><%- icon('check') %></span> Effectifs exacts et recettes du jour et du mois en un coup d'œil.</li>
+          <li><span class="dot"><%- icon('check') %></span> Chaque acompte est réparti automatiquement : on voit qui a payé, quoi, et ce qu'il reste.</li>
+          <li><span class="dot"><%- icon('check') %></span> Le parent reçoit une confirmation à chaque paiement, avec le reste à payer.</li>
+          <li><span class="dot"><%- icon('check') %></span> Moyennes, rangs et bulletins calculés et prêts à imprimer.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tint" id="fonctionnalites">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Fonctionnalités</span>
+      <h2 class="big">Tout ce dont l'école a besoin, au même endroit</h2>
+      <p class="intro">Direction, comptabilité, secrétariat et enseignants travaillent sur les mêmes données, chacun avec ses accès.</p>
+    </div>
+    <div class="features">
+      <div class="fcard"><div class="fi"><%- icon('users') %></div><h3>Gestion des élèves</h3><p>Le dossier complet de chaque élève, de l'inscription à la sortie.</p>
+        <ul><li><%- icon('check') %> Inscriptions et réinscriptions</li><li><%- icon('check') %> Contacts des parents, fratries</li><li><%- icon('check') %> Historique scolaire</li></ul></div>
+      <div class="fcard"><div class="fi"><%- icon('wallet') %></div><h3>Frais et paiements</h3><p>Échéancier mensuel, acomptes et soldes calculés automatiquement.</p>
+        <ul><li><%- icon('check') %> Reçus numérotés avec QR code</li><li><%- icon('check') %> Espèces, MTN MoMo, Airtel Money</li><li><%- icon('check') %> Rapport de caisse quotidien</li></ul></div>
+      <div class="fcard"><div class="fi"><%- icon('teacher') %></div><h3>Pédagogie</h3><p>Des notes au bulletin, sans recalculer à la main.</p>
+        <ul><li><%- icon('check') %> Matières et coefficients</li><li><%- icon('check') %> Moyennes, rangs, mentions</li><li><%- icon('check') %> Emplois du temps</li></ul></div>
+      <div class="fcard"><div class="fi"><%- icon('checkSquare') %></div><h3>Présences</h3><p>L'appel en quelques secondes depuis le téléphone de l'enseignant.</p>
+        <ul><li><%- icon('check') %> Absences et retards</li><li><%- icon('check') %> Justificatifs</li><li><%- icon('check') %> Absences des enseignants</li></ul></div>
+      <div class="fcard"><div class="fi"><%- icon('file') %></div><h3>Documents</h3><p>Les papiers administratifs prêts à imprimer ou à envoyer en PDF.</p>
+        <ul><li><%- icon('check') %> Certificats de scolarité</li><li><%- icon('check') %> Attestations de paiement</li><li><%- icon('check') %> Fiches et listes de classe</li></ul></div>
+      <div class="fcard"><div class="fi"><%- icon('chart') %></div><h3>Direction et rapports</h3><p>Les chiffres clés pour piloter l'établissement.</p>
+        <ul><li><%- icon('check') %> Recettes, impayés, dépenses</li><li><%- icon('check') %> Statistiques par classe</li><li><%- icon('check') %> Journal de toutes les actions</li></ul></div>
+      <div class="fcard wide"><div class="fi"><%- icon('message') %></div>
+        <div><h3>Communication avec les parents</h3><p>Rappels de scolarité personnalisés, avis d'absence et convocations aux réunions, par SMS ou WhatsApp, à un parent, une classe ou toute l'école.</p></div>
+        <a class="btn" href="/inscription">Essayer <%- icon('arrowRight') %></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section dark" id="securite">
+  <div class="wrap">
+    <div class="sec-grid">
+      <div>
+        <span class="eyebrow">Sécurité des paiements</span>
+        <h2 class="big">Plus aucun franc ne se perd entre la maison et la caisse.</h2>
+        <p class="intro">Le parent est informé directement par l'école. Si un paiement n'a pas été remis, il le voit tout de suite.</p>
+        <div class="steps">
+          <div class="step"><span class="n">1</span><div><h3>L'école encaisse</h3><p>Le caissier saisit le montant : le reçu numéroté s'imprime avec son code de vérification.</p></div></div>
+          <div class="step"><span class="n">2</span><div><h3>Le parent est prévenu</h3><p>Il reçoit aussitôt le montant reçu, le n° de reçu et ce qu'il reste à payer pour l'année.</p></div></div>
+          <div class="step"><span class="n">3</span><div><h3>Le reçu se vérifie</h3><p>Un scan du QR code dit si le reçu est authentique, annulé ou faux.</p></div></div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="paper" style="width:min(100%,420px)">
+          <div class="ph"><div><b>Complexe scolaire Les Palmiers</b><br><span class="muted">Brazzaville</span></div><div style="text-align:right"><b>REÇU N°</b><br>PALM-26-00042</div></div>
+          <dl>
+            <dt>Élève</dt><dd><b>MBEMBA Grâce</b></dd>
+            <dt>Classe</dt><dd>CM2</dd>
+            <dt>Mode</dt><dd>MTN Mobile Money</dd>
+            <dt>Montant</dt><dd><b>25 000 FCFA</b></dd>
+            <dt>En lettres</dt><dd><em>vingt-cinq mille</em></dd>
+            <dt>Reste</dt><dd>150 000 FCFA</dd>
+          </dl>
+          <div style="height:70px"></div>
+          <div class="qr"><%- demoQr %></div>
+          <div class="verified"><%- icon('shield') %> Reçu authentique</div>
+        </div>
+      </div>
+    </div>
+    <div class="guarantees">
+      <div><%- icon('lock') %><b>Rien ne s'efface</b><span>Un paiement ne peut pas être supprimé, seulement annulé avec un motif.</span></div>
+      <div><%- icon('user') %><b>Des rôles clairs</b><span>Seul le directeur accorde une réduction ou annule un paiement.</span></div>
+      <div><%- icon('history') %><b>Tout est tracé</b><span>Le journal garde la trace de chaque encaissement et de chaque modification.</span></div>
+      <div><%- icon('receipt') %><b>Pas de doublon</b><span>Une même référence Mobile Money ne peut pas être enregistrée deux fois.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="parents">
+  <div class="wrap split">
+    <div class="mini-screen">
+      <div class="ph-card" style="margin:0">
+        <h5>Bonjour M. MBEMBA</h5><div class="sub">Complexe scolaire Les Palmiers</div>
+        <div class="ph-row"><div class="ok">Déjà payé<b>125 000 FCFA</b></div><div style="text-align:right">Reste<b>150 000 FCFA</b></div></div>
+        <div class="ph-bar"><i></i></div>
+        <div class="ph-months"><span class="p">Sep</span><span class="p">Oct</span><span class="p">Nov</span><span class="h">Déc</span><span>Jan</span></div>
+      </div>
+      <div class="ph-card">
+        <h5>1er trimestre</h5>
+        <div class="ph-list">
+          <div><span>Moyenne générale</span><b>14,25 / 20</b></div>
+          <div><span>Rang</span><b>3e sur 32</b></div>
+          <div><span>Absences</span><b>1 (justifiée)</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <span class="eyebrow">Espace parents</span>
+      <h2 class="big">Les parents suivent la scolarité depuis leur téléphone.</h2>
+      <p class="intro">Avec leur numéro et un code personnel, ils consultent à tout moment la situation de leurs enfants.</p>
+      <ul class="checks">
+        <li><span class="c"><%- icon('check') %></span><span><b>Paiements :</b> chaque versement, chaque reçu, le reste à payer mois par mois.</span></li>
+        <li><span class="c"><%- icon('check') %></span><span><b>Résultats :</b> moyennes, rangs et notes par matière à chaque trimestre.</span></li>
+        <li><span class="c"><%- icon('check') %></span><span><b>Absences :</b> le parent est prévenu le jour même.</span></li>
+        <li><span class="c"><%- icon('check') %></span><span><b>Plusieurs enfants :</b> tous visibles avec un seul accès.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section tint" id="tarifs">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Tarifs</span>
+      <h2 class="big">Un abonnement simple, selon la taille de l'école</h2>
+      <p class="intro">30 jours d'essai gratuit, sans engagement. En paiement annuel, 2 mois sont offerts.</p>
+    </div>
+    <div class="pricing">
+      <% const feats = {
+        essentiel: ["Jusqu'à 200 élèves", 'Élèves, paiements, reçus avec QR code', 'Notes, bulletins, présences', 'Espace parents', 'Messages aux parents via WhatsApp (envoi en un clic)'],
+        standard: ["Jusqu'à 600 élèves", "Tout l'Essentiel", 'SMS automatiques à chaque paiement', 'Rappels d\'impayés et avis d\'absence automatiques', 'Rapports de direction complets'],
+        premium: ['Élèves illimités', 'Tout le Standard', 'SMS et WhatsApp automatiques', 'Assistance prioritaire'],
+      }; const fors = { essentiel: 'Petites écoles primaires', standard: 'Écoles et complexes scolaires', premium: 'Grands établissements' }; %>
+      <% Object.entries(plans.PLANS).forEach(([k, p]) => { %>
+        <div class="plan <%= k === 'standard' ? 'featured' : '' %>">
+          <% if (k === 'standard') { %><span class="tag">Recommandé</span><% } %>
+          <h3><%= p.name %></h3>
+          <div class="for"><%= fors[k] %></div>
+          <div class="price-line"><span class="amount"><%= fmt.money(p.price, false) %></span><span class="per">FCFA / mois</span></div>
+          <div class="annual">ou <%= fmt.money(plans.priceFor(k, 12)) %> par an</div>
+          <ul><% feats[k].forEach((f) => { %><li><%- icon('check') %> <%= f %></li><% }) %></ul>
+          <a class="btn <%= k === 'standard' ? 'primary' : '' %> lg" href="/inscription?formule=<%= k %>">Commencer l'essai</a>
+        </div>
+      <% }) %>
+    </div>
+    <div class="pay-methods"><span class="mtn">MTN Mobile Money</span><span class="airtel">Airtel Money</span><span>Virement bancaire</span><span>Espèces</span></div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap">
+    <div class="center"><span class="eyebrow">Questions fréquentes</span><h2 class="big">Vous vous posez la question</h2></div>
+    <div class="faq">
+      <details><summary>Faut-il un ordinateur ?</summary><p>Non. Kelasi fonctionne dans le navigateur d'un téléphone, d'une tablette ou d'un ordinateur. Rien à installer : on peut l'ajouter à l'écran d'accueil comme une application.</p></details>
+      <details><summary>Comment les parents sont-ils prévenus ?</summary><p>À chaque encaissement, le parent reçoit un SMS ou un message WhatsApp avec le montant, le numéro de reçu et le reste à payer. Les rappels d'impayés et les avis d'absence sont envoyés de la même manière.</p></details>
+      <details><summary>Comment gérez-vous les paiements partiels ?</summary><p>Chaque versement est réparti automatiquement : d'abord les frais d'inscription, puis les mensualités les plus anciennes. Vous voyez pour chaque élève les mois payés, partiels ou en retard.</p></details>
+      <details><summary>Nos données sont-elles en sécurité ?</summary><p>Chaque école n'accède qu'à ses propres données. Les accès sont protégés par mot de passe et par rôle, et chaque action sensible est enregistrée dans un journal.</p></details>
+      <details><summary>Que se passe-t-il à la fin de l'essai ?</summary><p>Vous choisissez une formule et réglez par Mobile Money. Sans renouvellement, vos données restent consultables mais les modifications sont bloquées : rien n'est perdu.</p></details>
+      <details><summary>Peut-on reprendre nos élèves déjà inscrits ?</summary><p>Oui. Les élèves se saisissent rapidement, classe par classe, et l'année suivante la réinscription se fait en un clic.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="final">
+    <h2>Prêt à ranger les cahiers ?</h2>
+    <p>Créez votre école en 2 minutes et testez gratuitement pendant 30 jours.</p>
+    <div class="ctas"><a class="btn gold xl" href="/inscription">Créer mon école <%- icon('arrowRight') %></a><a class="btn ghost-dark xl" href="/parent/connexion">Je suis parent</a></div>
+  </div>
+</section>
+
+<%- include('../partials/site-footer') %>
+</body>
+</html>

@@ -1,13 +1,13 @@
-<%- include('../partials/public-top') %>
-<div class="card auth-box">
-  <h1>Connexion</h1>
-  <p class="muted">Direction, comptabilité, secrétariat et enseignants.</p>
-  <% if (error) { %><div class="flash error"><%= error %></div><% } %>
-  <form method="post">
-    <div class="field"><label for="login">E-mail ou téléphone</label><input id="login" name="login" value="<%= login %>" required autofocus autocomplete="username"></div>
-    <div class="field"><label for="password">Mot de passe</label><input id="password" type="password" name="password" required autocomplete="current-password"></div>
-    <button class="btn primary lg" style="width:100%">Se connecter</button>
-  </form>
-  <p style="margin-top:1rem" class="muted">Pas encore de compte ? <a href="/inscription">Créer mon établissement</a><br>Vous êtes parent ? <a href="/parent/connexion">Espace parents</a></p>
-</div>
-<%- include('../partials/public-bottom') %>
+<%- include('../partials/auth-top') %>
+<h1>Connexion</h1>
+<p class="sub">Direction, comptabilité, secrétariat et enseignants.</p>
+<% if (error) { %><div class="flash error"><%= error %></div><% } %>
+<form method="post">
+  <div class="field"><label for="login">E-mail ou téléphone</label><div class="input-ic"><%- icon('user') %><input id="login" name="login" value="<%= login %>" required autocomplete="username" placeholder="vous@ecole.cg ou 06 123 45 67"></div></div>
+  <div class="field"><label for="password">Mot de passe</label><div class="input-ic"><%- icon('lock') %><input id="password" type="password" name="password" required autocomplete="current-password"></div></div>
+  <button class="btn primary block">Se connecter</button>
+</form>
+<div class="divider">ou</div>
+<a class="btn block" href="/parent/connexion" style="width:100%"><%- icon('users') %> Je suis parent d'élève</a>
+<p class="alt">Pas encore de compte ? <a href="/inscription"><strong>Créer mon école gratuitement</strong></a></p>
+<%- include('../partials/auth-bottom') %>

@@ -36,4 +36,4 @@
   <% for (let d = 1; d <= 6; d++) { const ds = slots.filter((s) => s.day === d); if (!ds.length) continue; %><div class="day"><h3><%= fmt.DAYS[d] %></h3><% ds.forEach((s) => { %><div class="slot"><strong><%= s.start_time %>–<%= s.end_time %></strong><br><%= s.subject %></div><% }) %></div><% } %>
 </div></div>
 <% } %>
-<%- include('../partials/public-bottom') %>
+</main></body></html>

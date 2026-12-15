@@ -1,26 +1,26 @@
 <%- include('../partials/public-top') %>
-<div class="card auth-box">
-  <h1>Vérifier un reçu</h1>
-  <form method="get" action="/v" class="filters">
-    <div class="field" style="max-width:none"><label>Code de vérification (sur le reçu)</label><input name="code" value="<%= code %>" placeholder="Ex. : 7KQ2M9XA"></div>
-    <button class="btn primary">Vérifier</button>
-  </form>
-  <% if (code && !p) { %>
-    <div class="flash error"><strong>Reçu inconnu.</strong> Ce code ne correspond à aucun paiement enregistré. Ce reçu peut être faux : contactez l'école.</div>
-  <% } else if (p && p.status === 'annule') { %>
-    <div class="flash error"><strong>Reçu ANNULÉ</strong> par l'établissement. Ce paiement n'est pas valable.</div>
-  <% } else if (p) { %>
-    <div class="flash success"><strong>Reçu authentique ✔</strong></div>
-  <% } %>
-  <% if (p) { %>
-    <dl class="info">
-      <dt>Établissement</dt><dd><%= p.school_name %><%= p.city ? ', ' + p.city : '' %></dd>
-      <dt>Reçu N°</dt><dd><%= p.receipt_no %></dd>
-      <dt>Élève</dt><dd><%= p.first_name %> <%= p.last_name.charAt(0) %>. (<%= p.class_name %>)</dd>
-      <dt>Montant</dt><dd><strong><%= fmt.money(p.amount) %></strong></dd>
-      <dt>Date</dt><dd><%= fmt.date(p.paid_at) %></dd>
-      <dt>Mode</dt><dd><%= fmt.METHODS[p.method] %></dd>
-    </dl>
-  <% } %>
+<div class="result-box">
+  <div class="card">
+    <div class="center">
+      <% if (p && p.status !== 'annule') { %><div class="result-icon ok"><%- icon('shield') %></div><h1>Reçu authentique</h1><p class="muted">Ce paiement est bien enregistré par l'établissement.</p>
+      <% } else if (p) { %><div class="result-icon bad"><%- icon('x') %></div><h1>Reçu annulé</h1><p class="muted">L'établissement a annulé ce paiement. Il n'est pas valable.</p>
+      <% } else if (code) { %><div class="result-icon bad"><%- icon('x') %></div><h1>Reçu inconnu</h1><p class="muted">Aucun paiement ne correspond à ce code. Ce reçu peut être faux : contactez l'école.</p>
+      <% } else { %><div class="result-icon ok"><%- icon('qr') %></div><h1>Vérifier un reçu</h1><p class="muted">Scannez le QR code du reçu ou saisissez son code de vérification.</p><% } %>
+    </div>
+    <% if (p) { %>
+      <dl class="info" style="margin:1.25rem 0">
+        <dt>Établissement</dt><dd><%= p.school_name %><%= p.city ? ', ' + p.city : '' %></dd>
+        <dt>Reçu N°</dt><dd><%= p.receipt_no %></dd>
+        <dt>Élève</dt><dd><%= p.first_name %> <%= p.last_name.charAt(0) %>. (<%= p.class_name %>)</dd>
+        <dt>Montant</dt><dd><strong><%= fmt.money(p.amount) %></strong></dd>
+        <dt>Date</dt><dd><%= fmt.date(p.paid_at) %></dd>
+        <dt>Mode</dt><dd><%= fmt.METHODS[p.method] %></dd>
+      </dl>
+    <% } %>
+    <form method="get" action="/v" class="filters" style="margin:1rem 0 0">
+      <div class="field" style="max-width:none"><label>Code de vérification</label><input name="code" value="<%= code %>" placeholder="Ex. : 7KQ2M9XA" autocapitalize="characters"></div>
+      <button class="btn primary">Vérifier</button>
+    </form>
+  </div>
 </div>
 <%- include('../partials/public-bottom') %>

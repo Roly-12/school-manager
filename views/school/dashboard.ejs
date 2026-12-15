@@ -52,7 +52,7 @@
     <% const max = Math.max(1, ...months.map((m) => m.total)); %>
     <div class="bars">
       <% months.forEach((m) => { %>
-        <div class="bar"><b><%= m.total >= 1000 ? Math.round(m.total / 1000) + 'k' : m.total %></b><i style="height:<%= Math.round((m.total / max) * 100) %>%"></i><%= m.label %></div>
+        <div class="bar"><b><%= m.total >= 1e6 ? (m.total / 1e6).toFixed(1).replace('.', ',') + ' M' : m.total >= 1000 ? Math.round(m.total / 1000) + ' k' : m.total %></b><i style="height:<%= Math.round((m.total / max) * 100) %>%"></i><%= m.label %></div>
       <% }) %>
     </div>
   </div>

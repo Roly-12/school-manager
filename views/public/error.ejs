@@ -1,7 +1,8 @@
 <%- include('../partials/public-top') %>
-<div class="card auth-box">
+<div class="card result-box center">
+  <div class="result-icon bad"><%- icon('x') %></div>
   <h1><%= title %></h1>
-  <p><%= message %></p>
-  <a class="btn" href="javascript:history.back()">← Retour</a> <a class="btn primary" href="/">Accueil</a>
+  <p class="muted"><%= message %></p>
+  <div class="actions" style="justify-content:center"><a class="btn" href="javascript:history.back()">Retour</a><a class="btn primary" href="/">Accueil</a></div>
 </div>
 <%- include('../partials/public-bottom') %>

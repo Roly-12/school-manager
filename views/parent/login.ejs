@@ -1,12 +1,12 @@
-<%- include('../partials/public-top') %>
-<div class="card auth-box">
-  <h1>Espace parents</h1>
-  <p class="muted">Suivez les paiements de scolarité, les notes et les absences de vos enfants.</p>
-  <% if (error) { %><div class="flash error"><%= error %></div><% } %>
-  <form method="post">
-    <div class="field"><label>Votre numéro de téléphone</label><input name="phone" value="<%= phone %>" required inputmode="tel" placeholder="06 123 45 67" autocomplete="tel"></div>
-    <div class="field"><label>Code d'accès (6 chiffres)</label><input name="pin" required inputmode="numeric" maxlength="6" autocomplete="one-time-code"><small>Reçu par SMS ou WhatsApp lors de l'inscription. Perdu ? Demandez-en un nouveau au secrétariat.</small></div>
-    <button class="btn primary lg" style="width:100%">Accéder</button>
-  </form>
-</div>
-<%- include('../partials/public-bottom') %>
+<%- include('../partials/auth-top', { parentMode: true }) %>
+<h1>Espace parents</h1>
+<p class="sub">Paiements, notes et absences de vos enfants.</p>
+<% if (error) { %><div class="flash error"><%= error %></div><% } %>
+<form method="post">
+  <div class="field"><label>Votre numéro de téléphone</label><div class="input-ic"><%- icon('phone') %><input name="phone" value="<%= phone %>" required inputmode="tel" placeholder="06 123 45 67" autocomplete="tel"></div></div>
+  <div class="field"><label>Code d'accès</label><div class="input-ic"><%- icon('lock') %><input name="pin" required inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 chiffres"></div>
+    <small class="muted">Reçu par SMS ou WhatsApp de la part de l'école. Code perdu ? Demandez-en un nouveau au secrétariat.</small></div>
+  <button class="btn primary block">Accéder à mon espace</button>
+</form>
+<p class="alt">Vous travaillez dans une école ? <a href="/connexion"><strong>Connexion école</strong></a></p>
+<%- include('../partials/auth-bottom') %>

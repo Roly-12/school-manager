@@ -1,0 +1,31 @@
+<% const dark = typeof headerDark !== 'undefined' && headerDark; %>
+<header class="site-header <%= dark ? 'on-dark' : '' %>">
+  <div class="wrap nav">
+    <a class="logo" href="/"><%- include('logo') %>Kelasi</a>
+    <nav class="nav-links" aria-label="Navigation principale">
+      <a href="/#fonctionnalites">Fonctionnalités</a>
+      <a href="/#securite">Sécurité</a>
+      <a href="/#parents">Parents</a>
+      <a href="/#tarifs">Tarifs</a>
+      <a href="/#faq">Questions</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="link" href="/parent/connexion"><%- icon('users') %> Espace parents</a>
+      <a class="btn <%= dark ? 'gold' : 'primary' %>" href="/connexion">Se connecter</a>
+      <details class="nav-mobile">
+        <summary aria-label="Menu"><span class="i-open"><%- icon('menu') %></span><span class="i-close"><%- icon('x') %></span></summary>
+        <div class="sheet">
+          <a href="/#fonctionnalites"><%- icon('home') %> Fonctionnalités</a>
+          <a href="/#securite"><%- icon('shield') %> Sécurité des paiements</a>
+          <a href="/#parents"><%- icon('users') %> Pour les parents</a>
+          <a href="/#tarifs"><%- icon('card') %> Tarifs</a>
+          <a href="/#faq"><%- icon('message') %> Questions fréquentes</a>
+          <hr>
+          <a href="/parent/connexion"><%- icon('user') %> Espace parents</a>
+          <a href="/v"><%- icon('qr') %> Vérifier un reçu</a>
+          <a class="btn primary" href="/inscription">Essai gratuit 30 jours</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

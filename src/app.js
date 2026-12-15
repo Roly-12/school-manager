@@ -21,15 +21,16 @@ function createApp() {
     next();
   });
   app.use(auth.sessionMiddleware);
-  app.use(auth.csrfCheck);
   app.use((req, res, next) => {
     Object.assign(res.locals, {
-      fmt, plans, path: req.path, query: req.query, title: '',
+      fmt, plans, icon: require('./lib/icons').icon, path: req.path, query: req.query, title: '',
       baseUrl: process.env.BASE_URL || `${req.protocol}://${req.get('host')}`,
       can: (...roles) => !!req.user && (req.user.role === 'directeur' || roles.includes(req.user.role)),
     });
     next();
   });
+
+  app.use(auth.csrfCheck);
 
   app.use(require('./routes/public'));
   app.use('/parent', require('./routes/parent'));

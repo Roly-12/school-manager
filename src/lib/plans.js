@@ -23,7 +23,7 @@ const PLANS = {
     price: 50000,
     maxStudents: Infinity,
     autoSms: true,
-    description: 'Élèves illimités. SMS + WhatsApp automatiques, plusieurs caisses, assistance prioritaire.',
+    description: 'Élèves illimités. SMS et WhatsApp automatiques, assistance prioritaire.',
   },
 };
 
