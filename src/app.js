@@ -4,6 +4,12 @@ const express = require('express');
 const auth = require('./lib/auth');
 const fmt = require('./lib/format');
 const plans = require('./lib/plans');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+
+/** Empreinte des fichiers statiques : change à chaque modification, ce qui force les navigateurs à recharger. */
+const ASSET_VERSION = crypto.createHash('sha1').update(['css/app.css', 'css/site.css', 'app.js']
+  .map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f))).join('')).digest('hex').slice(0, 10);
 
 function createApp() {
   const app = express();
@@ -23,7 +29,7 @@ function createApp() {
   app.use(auth.sessionMiddleware);
   app.use((req, res, next) => {
     Object.assign(res.locals, {
-      fmt, plans, icon: require('./lib/icons').icon, path: req.path, query: req.query, title: '',
+      fmt, plans, assetV: ASSET_VERSION, icon: require('./lib/icons').icon, path: req.path, query: req.query, title: '',
       baseUrl: process.env.BASE_URL || `${req.protocol}://${req.get('host')}`,
       can: (...roles) => !!req.user && (req.user.role === 'directeur' || roles.includes(req.user.role)),
     });
